@@ -1,0 +1,132 @@
+// Sample scenario: one heat-wave day in North Philadelphia.
+// All places, hours and heat values are illustrative (prototype data).
+
+export const HOURS = Array.from({ length: 18 }, (_, i) => i + 6); // 6 AM .. 11 PM
+export const TEMP  = [79,80,82,85,88,91,93,95,97,98,98,97,95,92,89,87,85,84];
+export const FEELS = [82,84,87,91,96,101,104,107,110,111,111,109,105,100,95,92,89,87];
+export const BBOX  = { s: 39.966, n: 40.017, w: -75.196, e: -75.114 };
+export const ROWS = 22, COLS = 28;
+export const DEFAULT_YOU = { lat: 39.9990, lng: -75.1405 };
+
+// "Now" for the demo = the real clock hour if it falls in the forecast window, else 2 PM.
+const h = new Date().getHours();
+export const NOW_I = h >= 6 && h <= 23 ? h - 6 : 8;
+
+// Urban heat island hot spots (little tree cover, lots of pavement) and cool spots (parks)
+const HOT  = [{lat:39.999,lng:-75.133,r:.011,a:6.5},{lat:39.986,lng:-75.149,r:.009,a:4.5},
+              {lat:40.009,lng:-75.124,r:.009,a:5.5},{lat:39.974,lng:-75.165,r:.008,a:3.5},
+              {lat:40.004,lng:-75.160,r:.007,a:3}];
+const COOL = [{lat:39.993,lng:-75.191,r:.012,a:-7},{lat:40.0115,lng:-75.1445,r:.005,a:-4.5},
+              {lat:39.9825,lng:-75.1365,r:.0032,a:-3.5},{lat:39.9885,lng:-75.153,r:.003,a:-3},
+              {lat:39.979,lng:-75.181,r:.006,a:-3.5}];
+
+export const PLACES = [
+  // Cooling centers: o/c = opening and closing hour (24 h clock)
+  {id:'c1',type:'cool',name:'Lehigh Ave Library',lat:39.9915,lng:-75.1430,o:10,c:18,amen:['ac','seat','rest','water','wc']},
+  {id:'c2',type:'cool',name:'Fairhill Senior Center',lat:39.9975,lng:-75.1358,o:8,c:20,amen:['ac','seat','meal','wc','sen']},
+  {id:'c3',type:'cool',name:'Hunting Park Rec Center',lat:40.0102,lng:-75.1472,o:11,c:21,amen:['ac','spray','rest','pets']},
+  {id:'c4',type:'cool',name:'Norris Square Community Hub',lat:39.9834,lng:-75.1338,o:9,c:19,amen:['ac','seat','water','wc']},
+  {id:'c5',type:'cool',name:'Germantown Ave Library',lat:39.9873,lng:-75.1512,o:12,c:20,amen:['ac','seat','rest','wc']},
+  {id:'c6',type:'cool',name:'Cecil B. Moore Cooling Station',lat:39.9795,lng:-75.1585,o:10,c:22,amen:['ac','seat','water','rest']},
+  {id:'c7',type:'cool',name:'Strawberry Mansion Rec',lat:39.9932,lng:-75.1792,o:11,c:19,amen:['ac','spray','rest','pets']},
+  {id:'c8',type:'cool',name:'Kensington Overnight Respite Center',lat:39.9962,lng:-75.1238,o:0,c:24,amen:['ac','seat','meal','rest','wc','pets']},
+  // Water: ok = working, rep = minutes since last neighbor report, by = number of neighbors confirming
+  {id:'w1',type:'water',name:'Fountain · 5th & Somerset',lat:39.9952,lng:-75.1395,ok:true,rep:20,by:3},
+  {id:'w2',type:'water',name:'Fountain · Norris Square',lat:39.9822,lng:-75.1372,ok:true,rep:45,by:2},
+  {id:'w3',type:'water',name:'Bottle filler · Temple Station',lat:39.9810,lng:-75.1500,ok:true,rep:10,by:5},
+  {id:'w4',type:'water',name:'Fountain · Hunting Park',lat:40.0122,lng:-75.1430,ok:false,rep:60,by:2},
+  {id:'w5',type:'water',name:'Fountain · Allegheny & Kensington',lat:40.0012,lng:-75.1280,ok:true,rep:90,by:1},
+  {id:'w6',type:'water',name:'Bottle filler · Broad & Lehigh',lat:39.9940,lng:-75.1555,ok:true,rep:35,by:4},
+  {id:'w7',type:'water',name:'Fountain · Fotteral Square',lat:39.9897,lng:-75.1470,ok:true,rep:120,by:1},
+  {id:'w8',type:'water',name:'Fountain · 33rd & Diamond',lat:39.9875,lng:-75.1840,ok:true,rep:15,by:2},
+  {id:'w9',type:'water',name:'Fountain · Front & Cumberland',lat:39.9878,lng:-75.1300,ok:false,rep:25,by:3},
+  {id:'w10',type:'water',name:'Bottle filler · 22nd & Lehigh',lat:39.9963,lng:-75.1675,ok:true,rep:50,by:2},
+  {id:'w11',type:'water',name:'Fountain · Kensington & Cambria',lat:40.0060,lng:-75.1190,ok:true,rep:30,by:2},
+  {id:'w12',type:'water',name:'Fountain · 8th & Venango',lat:40.0078,lng:-75.1390,ok:true,rep:70,by:1},
+  // Shade & spray grounds
+  {id:'s1',type:'shade',name:'East Fairmount Park',lat:39.9935,lng:-75.1885,amen:['trees','bench'],o:6,c:22},
+  {id:'s2',type:'shade',name:'Norris Square Park',lat:39.9826,lng:-75.1360,amen:['trees','bench','spray'],o:7,c:21},
+  {id:'s3',type:'shade',name:'Hunting Park',lat:40.0118,lng:-75.1448,amen:['trees','bench'],o:6,c:22},
+  {id:'s4',type:'shade',name:'Fotteral Square',lat:39.9888,lng:-75.1527,amen:['trees','bench'],o:6,c:22},
+  {id:'s5',type:'shade',name:'Waterloo Playground spray ground',lat:39.9900,lng:-75.1360,amen:['spray','bench'],o:11,c:19},
+  {id:'s6',type:'shade',name:'Dendy Rec spray ground',lat:39.9785,lng:-75.1640,amen:['spray','trees'],o:11,c:19},
+];
+
+/* ---------- Heat model ---------- */
+export function adjAt(lat, lng) {
+  let v = 0;
+  for (const s of HOT.concat(COOL)) {
+    const d2 = (lat - s.lat) ** 2 + ((lng - s.lng) * .77) ** 2;
+    v += s.a * Math.exp(-d2 / (s.r * s.r));
+  }
+  return v + Math.sin(lat * 5200) * Math.cos(lng * 4100) * 1.1;
+}
+export function feelsAt(i, lat, lng) {
+  const a = adjAt(lat, lng);
+  const night = HOURS[i] >= 19 || HOURS[i] <= 8; // heat islands stay hot after dark
+  return Math.round(FEELS[i] + (a > 0 && night ? a * 1.3 : a));
+}
+// National Weather Service heat-index bands
+export const level = v => v >= 125 ? 'xdanger' : v >= 103 ? 'danger' : v >= 90 ? 'xcaution' : v >= 80 ? 'caution' : 'low';
+export const LVLCOL = { low:['#e8f5ee','#1d6b40'], caution:['#fdf6d8','#7a5a00'], xcaution:['#fde9d6','#8f3a0c'], danger:['#fbe1df','#8f1d1d'], xdanger:['#3d1010','#ffffff'] };
+
+// Sequential warm scale (no pure red; luminance drops steadily so it still reads for color-blind users)
+const STOPS = [[80,[254,243,199]],[90,[250,206,90]],[100,[245,142,62]],[110,[222,72,60]],[120,[122,30,30]]];
+export function heatColor(v) {
+  if (v <= STOPS[0][0]) return `rgb(${STOPS[0][1]})`;
+  for (let i = 1; i < STOPS.length; i++) {
+    if (v <= STOPS[i][0]) {
+      const [a, ca] = STOPS[i - 1], [b, cb] = STOPS[i], t = (v - a) / (b - a);
+      return `rgb(${ca.map((c, j) => Math.round(c + (cb[j] - c) * t)).join(',')})`;
+    }
+  }
+  return `rgb(${STOPS[STOPS.length - 1][1]})`;
+}
+
+/* ---------- Geometry & hours ---------- */
+export function dist(a, b) {
+  const R = 6371000, rad = x => x * Math.PI / 180;
+  const dLat = rad(b.lat - a.lat), dLng = rad(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+const WALK = 70;                                            // m/min: a slower pace for extreme heat
+export const mins = d => Math.max(1, Math.round(d * 1.25 / WALK)); // 1.25 = street-grid detour factor
+export const is24 = p => p.o === 0 && p.c === 24;
+export function isOpen(p, hour) {
+  if (p.type === 'water') return p.ok;
+  return hour >= p.o && hour < p.c;
+}
+export const inBBox = ({ lat, lng }) => lat >= BBOX.s && lat <= BBOX.n && lng >= BBOX.w && lng <= BBOX.e;
+
+/* ---------- Route recommendation ---------- */
+export function planRoute(places, you, hi, targetId) {
+  const hour = HOURS[hi];
+  const open = places.filter(p => p.type === 'cool' && isOpen(p, hour))
+    .map(p => ({ p, d: dist(you, p) })).sort((a, b) => a.d - b.d);
+  if (!open.length) return null;
+  let pick = targetId ? open.find(x => x.p.id === targetId) : null;
+  const fellBack = !!targetId && !pick;
+  if (!pick) pick = open[0];
+  const { p: dest, d } = pick;
+  // A working water stop that adds little detour
+  const water = places.filter(p => p.type === 'water' && p.ok)
+    .map(w => ({ w, detour: dist(you, w) + dist(w, dest) - d, dw: dist(you, w) }))
+    .filter(x => x.detour < 250 && x.dw < d).sort((a, b) => a.detour - b.detour)[0] || null;
+  const pts = [you, ...(water ? [water.w] : []), dest];
+  let sum = 0, n = 0;
+  for (let k = 0; k < pts.length - 1; k++) for (let t = 0; t <= 1.0001; t += .1) {
+    sum += adjAt(pts[k].lat + (pts[k + 1].lat - pts[k].lat) * t, pts[k].lng + (pts[k + 1].lng - pts[k].lng) * t); n++;
+  }
+  const ra = sum / n;
+  return {
+    dest, d, water, pts, fellBack,
+    total: mins(water ? water.dw + dist(water.w, dest) : d),
+    routeFeel: Math.round(FEELS[hi] + ra),
+    exposure: ra > 2.5 ? 'hot' : ra > 0 ? 'mid' : 'cool',
+    alts: open.filter(x => x.p.id !== dest.id).slice(0, 2)
+  };
+}
+
+export const mapsUrl = (from, to, via) =>
+  `https://www.google.com/maps/dir/?api=1&origin=${from.lat},${from.lng}&destination=${to.lat},${to.lng}${via ? `&waypoints=${via.lat},${via.lng}` : ''}&travelmode=walking`;
