@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CoolBlock · Project Documentation</title>
+<meta name="description" content="Documentation for CoolBlock, a neighborhood heat-risk map built for Project 3: UI for Good.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#f7f4ef;--card:#fff;--ink:#1f1b16;--muted:#655c53;--line:#e6ded3;--accent:#0e7490;--accent-soft:#e2f1f4;--bad:#a1261f;--ok:#1d6b40;--warn:#8a4b00}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent)}
+  .hero{background:var(--ink);color:#fff;padding:48px 24px 40px}
+  .hero-in{max-width:1100px;margin:0 auto}
+  .kicker{font-size:.8rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#f5a65b;margin:0 0 8px}
+  .hero h1{font-size:clamp(2rem,4vw,3rem);margin:0 0 8px;letter-spacing:-.02em;line-height:1.1}
+  .hero p{color:#d8cfc4;max-width:720px;font-size:1.1rem;margin:0 0 22px}
+  .links{display:flex;flex-wrap:wrap;gap:10px}
+  .links a{display:inline-flex;align-items:center;gap:8px;background:#fff;color:var(--ink);text-decoration:none;font-weight:700;border-radius:10px;padding:10px 16px}
+  .links a.alt{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35)}
+  .team{margin-top:18px;font-size:.92rem;color:#d8cfc4}
+  .wrap{max-width:1100px;margin:0 auto;padding:32px 24px 80px;display:grid;grid-template-columns:220px 1fr;gap:40px}
+  nav.toc{position:sticky;top:20px;align-self:start;font-size:.88rem}
+  nav.toc b{display:block;font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:8px}
+  nav.toc ol{list-style:none;margin:0;padding:0;border-left:2px solid var(--line)}
+  nav.toc a{display:block;padding:5px 12px;color:var(--muted);text-decoration:none;margin-left:-2px;border-left:2px solid transparent}
+  nav.toc a:hover{color:var(--ink);border-left-color:var(--accent)}
+  main{min-width:0}
+  section{margin-bottom:56px;scroll-margin-top:16px}
+  h2{font-size:1.7rem;letter-spacing:-.01em;margin:0 0 6px;line-height:1.2}
+  h2 .num{color:var(--accent);margin-right:8px}
+  h3{font-size:1.15rem;margin:28px 0 6px}
+  .lead{font-size:1.08rem;color:#3a332c}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:18px 0}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .stat b{display:block;font-size:1.9rem;letter-spacing:-.02em;line-height:1.1;color:var(--bad)}
+  .stat span{font-size:.88rem;color:var(--muted)}
+  figure{margin:18px 0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  figure img{display:block;width:100%;height:auto}
+  figure a{display:block}
+  figcaption{padding:10px 14px;font-size:.88rem;color:var(--muted);border-top:1px solid var(--line)}
+  figcaption b{color:var(--ink)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start}
+  .grid2 figure,.grid3 figure{margin:0}
+  .phone{max-width:300px;margin-left:auto;margin-right:auto}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:.9rem;margin:14px 0}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:#efe9e0;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  tr:last-child td{border-bottom:none}
+  .sev{display:inline-block;font-size:.75rem;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap}
+  .sev.major{background:#fbe1df;color:var(--bad)} .sev.minor{background:#fff1d6;color:var(--warn)} .sev.cos{background:#e9f6ef;color:var(--ok)}
+  .story{counter-reset:frame;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .story figure{margin:0;counter-increment:frame;position:relative}
+  .story figure::before{content:counter(frame);position:absolute;top:8px;left:8px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;font-size:.85rem;display:grid;place-items:center}
+  .story figcaption{font-size:.82rem}
+  .story img{aspect-ratio:4/3;object-fit:cover;object-position:top left}
+  .todo{background:#fff8e1;border:2px dashed #e0a800;border-radius:14px;padding:14px 18px;margin:14px 0}
+  .todo::before{content:"✏️ TO DO (team)";display:block;font-weight:800;font-size:.78rem;letter-spacing:.06em;color:#8a6100;margin-bottom:4px}
+  .swatches{display:flex;height:56px;border-radius:12px;overflow:hidden;border:1px solid var(--line);margin:10px 0}
+  .swatches div{display:flex;align-items:flex-end;padding:6px 8px;font-size:.72rem;font-weight:700}
+  .heat{height:16px;border-radius:999px;background:linear-gradient(90deg,#fef3c7,#face5a 25%,#f58e3e 50%,#de483c 75%,#7a1e1e)}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85rem}
+  pre{background:#1f1b16;color:#f2ece4;border-radius:12px;padding:14px 16px;overflow:auto;line-height:1.5}
+  code{background:#efe9e0;border-radius:5px;padding:1px 5px}
+  pre code{background:none;padding:0}
+  .tree{background:var(--card);border:1px solid var(--line);color:var(--ink)}
+  ul,ol{padding-left:20px}
+  li{margin:3px 0}
+  .refs li{margin:8px 0;font-size:.9rem}
+  .pill{display:inline-block;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:700;margin:2px 4px 2px 0}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:24px}
+  @media (max-width:900px){
+    .wrap{grid-template-columns:1fr} nav.toc{position:static}
+    .grid2,.grid3{grid-template-columns:1fr} .story{grid-template-columns:1fr 1fr}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-in">
+    <p class="kicker">Project 3 · UI for Good</p>
+    <h1>CoolBlock: a neighborhood heat-risk map</h1>
+    <p>Hour by hour, CoolBlock shows how hot each block feels during a heat wave, where the nearest open cooling center is, and how to get there safely.</p>
+    <div class="links">
+      <a href="../">▶ Open the live app</a>
+      <a class="alt" href="https://github.com/MrChillFireXIV/coolblock">Code on GitHub</a>
+      <a class="alt" href="#video">Demo video</a>
+    </div>
+    <p class="team">Team: <span style="background:#fff3;padding:1px 8px;border-radius:6px">[add team member names]</span></p>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="toc" aria-label="Contents">
+    <b>Contents</b>
+    <ol>
+      <li><a href="#problem">1. Why this problem matters</a></li>
+      <li><a href="#users">2. Users &amp; goals</a></li>
+      <li><a href="#solution">3. How the UI helps</a></li>
+      <li><a href="#walkthrough">4. Feature walkthrough</a></li>
+      <li><a href="#process">5. Design process</a></li>
+      <li><a href="#principles">6. Design principles</a></li>
+      <li><a href="#implementation">7. Implementation</a></li>
+      <li><a href="#evaluation">8. Evaluation</a></li>
+      <li><a href="#future">9. Limitations &amp; next steps</a></li>
+      <li><a href="#video">10. Demo video</a></li>
+      <li><a href="#ai">11. AI use</a></li>
+      <li><a href="#team">12. Team contributions</a></li>
+      <li><a href="#refs">References</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <!-- ================= 1 ================= -->
+    <section id="problem">
+      <h2><span class="num">1</span>Why this problem matters</h2>
+      <p class="lead">Extreme heat is the deadliest weather-related hazard in the United States [9], and deaths have been rising [1][2]. It is also a problem of <em>information</em>: help exists, but the people who need it most often can't find it in time.</p>
+
+      <div class="stats">
+        <div class="stat"><b>2,391</b><span>heat-related deaths reported in the U.S. in 2024 (CDC) [1]</span></div>
+        <div class="stat"><b>~702 / yr</b><span>the 2004–2018 average. Adults 65+ had the highest death rate of any age group [2]</span></div>
+        <div class="stat"><b>1–7°F</b><span>how much hotter cities run than outlying areas by day (2–5°F at night) [3]</span></div>
+        <div class="stat"><b>67%</b><span>of people in a 2024 national poll didn't know where their local cooling station was [5]</span></div>
+      </div>
+
+      <h3>Heat isn't spread evenly</h3>
+      <p>Buildings and pavement soak up the sun's heat and release it slowly, so heat islands build through the day and are often strongest <em>after sunset</em> [3][4]. Even inside one city, blocks with little shade run hotter than blocks with trees and parks nearby [4]. People who live on the hottest blocks are often older, lower-income, and without reliable air conditioning, and isolation makes it worse. Many indoor heat deaths are older adults living alone [7]. Official counts also likely <em>undercount</em> heat's real toll [8].</p>
+
+      <h3>Cooling centers help, if people can find them</h3>
+      <p>The CDC recommends that local governments open cooling centers or other air-conditioned public spaces during extreme heat [2]. But a 2023 CDC-supported survey of more than 2,000 people in Maricopa County, Arizona found that the main barriers were <b>not knowing cooling centers exist</b>, <b>not knowing where they are</b>, and <b>getting there</b>. A third of the public respondents also wanted to bring a pet [6].</p>
+
+      <div class="card">
+        <b>Problem statement.</b> During a heat emergency, the people at highest risk don't know <em>where</em> the nearest cool place is, <em>whether it's open right now</em>, or <em>how dangerous the walk there will be</em>, and nobody may be checking on them.
+        <div style="margin-top:10px">
+          <span class="pill">SDG 3 · Good health &amp; well-being</span>
+          <span class="pill">SDG 11 · Sustainable cities</span>
+          <span class="pill">SDG 13 · Climate action</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 2 ================= -->
+    <section id="users">
+      <h2><span class="num">2</span>Users &amp; goals</h2>
+      <p>We designed for two kinds of users. The personas below are illustrative, not real people.</p>
+      <div class="grid2">
+        <div class="card">
+          <b>Rosa, 71, primary user</b>
+          <p style="margin:6px 0 0">Lives alone on a third floor with no A/C. Has a smartphone but isn't confident with apps. Prefers Spanish. Overheating makes it hard to think clearly.</p>
+          <p style="margin:8px 0 0"><b>Goal:</b> "Where can I cool down <em>right now</em>, and how do I get there?"</p>
+        </div>
+        <div class="card">
+          <b>Marcus, 24, helper</b>
+          <p style="margin:6px 0 0">Works outdoors and worries about his grandmother and an older neighbor during heat waves.</p>
+          <p style="margin:8px 0 0"><b>Goals:</b> plan his day around the hottest hours, know the warning signs, and remember to check on people.</p>
+        </div>
+      </div>
+      <p>The course's <em>learning</em> lecture points out that casual users learn an interface by trying to reach their goal, not by reading a manual. Rosa will never watch a tutorial, so the whole UI centers on one obvious action: <b>Find the nearest cool place</b>.</p>
+
+      <h3>Storyboard: Rosa on a 111°F afternoon</h3>
+      <div class="story">
+        <figure><a href="img/01-overview.jpg"><img src="img/01-overview.jpg" alt="Overview map showing heat risk" loading="lazy"></a><figcaption>Rosa opens CoolBlock. The banner says it's a heat emergency, and her block is in the "Danger" range.</figcaption></figure>
+        <figure><a href="img/02-route.jpg"><img src="img/02-route.jpg" alt="Route to the nearest cooling center" loading="lazy"></a><figcaption>She taps the big button and sees a senior center 8 minutes away, open until 8 PM.</figcaption></figure>
+        <figure><a href="img/11-route-card.png"><img src="img/11-route-card.png" alt="Route card with steps" loading="lazy"></a><figcaption>The steps stay on screen, so she doesn't have to remember them. It warns that the route has little shade.</figcaption></figure>
+        <figure><a href="img/15-buddies.png"><img src="img/15-buddies.png" alt="Heat buddies list" loading="lazy"></a><figcaption>Later, Marcus checks off the people he has called today: "2 left to check on."</figcaption></figure>
+      </div>
+      <div class="todo">Add your own hand-drawn storyboard or sketches here (the course asks for sketches). A photo of paper sketches is fine.</div>
+    </section>
+
+    <!-- ================= 3 ================= -->
+    <section id="solution">
+      <h2><span class="num">3</span>How the UI addresses the problem</h2>
+      <p>Each barrier from the research above has a matching feature:</p>
+      <table>
+        <thead><tr><th>Barrier</th><th>What CoolBlock does</th></tr></thead>
+        <tbody>
+          <tr><td>Not knowing cooling centers exist</td><td>They are the main thing on the map. A heat-emergency banner points to them, and the one big button finds the closest.</td></tr>
+          <tr><td>Not knowing where they are or if they're open</td><td>Every pin and list item shows open/closed <em>at the hour you pick</em>. Closed places gray out with a ×.</td></tr>
+          <tr><td>Getting there in dangerous heat</td><td>Walk time at a heat-safe pace, how hot and unshaded the route is, a water stop on the way, and one-tap directions.</td></tr>
+          <tr><td>Not knowing <em>when</em> it's most dangerous</td><td>A time bar shows how heat changes hour by hour, including how hot blocks stay at night.</td></tr>
+          <tr><td>Bringing a pet, accessibility needs</td><td>Amenity tags such as Pets OK, Wheelchair access and Priority 60+.</td></tr>
+          <tr><td>Isolation</td><td>A "heat buddies" check-in list and clear warning signs for heat stroke and heat exhaustion.</td></tr>
+          <tr><td>Language and reading load</td><td>Full English/Spanish switch, plain language, a larger-text mode, and short instructions.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ================= 4 ================= -->
+    <section id="walkthrough">
+      <h2><span class="num">4</span>Feature walkthrough</h2>
+
+      <h3>4.1 Heat risk, block by block and hour by hour</h3>
+      <p>The colored overlay shows the "feels like" temperature (heat index) for each block. Treeless, paved areas run hotter and parks run cooler. The conditions card explains what the number means in plain words, and the "Where you are" row compares your block to the city average.</p>
+      <figure><a href="img/01-overview.jpg"><img src="img/01-overview.jpg" alt="CoolBlock desktop overview" loading="lazy"></a><figcaption><b>Overview.</b> Panel on the left, map on the right, and the time bar along the bottom of the map. The map key doubles as the layer on/off switches.</figcaption></figure>
+      <div class="grid2">
+        <figure><a href="img/12-conditions.png"><img src="img/12-conditions.png" alt="Conditions card" loading="lazy"></a><figcaption><b>Conditions card.</b> Always labeled "Now" or "Forecast". The ? explains "feels like" in one sentence.</figcaption></figure>
+        <figure><a href="img/13-timebar.png"><img src="img/13-timebar.png" alt="Time bar" loading="lazy"></a><figcaption><b>Time bar.</b> The bars are both a chart and a control: drag across them, use the slider, press ← →, or hit play.</figcaption></figure>
+      </div>
+
+      <h3>4.2 Find the nearest cool place</h3>
+      <p>One tap picks the closest cooling center that is <em>open at the selected hour</em>. It shows the walk time (at a slower, heat-safe pace), how hot the route feels, a water fountain on the way if one is close, and numbered steps. Two other open options are listed so the choice stays with the user, and there's a 1–5 ease rating we use for testing.</p>
+      <figure><a href="img/02-route.jpg"><img src="img/02-route.jpg" alt="Route on the map" loading="lazy"></a><figcaption><b>Route.</b> The destination pin gets a highlight ring and a dashed line shows the way.</figcaption></figure>
+
+      <h3>4.3 Planning ahead without confusing "now" and "later"</h3>
+      <p>Dragging the time bar to another hour puts the app in "forecast" mode. Mixing up a forecast with the present is a classic <em>mode error</em>, so the app says it in three places: an amber banner at the top of the map, the "Forecast" label on the conditions card and time bar, and a "Back to now" button. Hours and recommendations update. Below, at 9 PM the senior center has closed, so the route switches to the 24-hour respite center.</p>
+      <figure><a href="img/03-forecast.jpg"><img src="img/03-forecast.jpg" alt="Forecast mode at 9 PM" loading="lazy"></a><figcaption><b>Forecast mode (9 PM).</b> The closed senior center is grayed out with a red ×, and the route now goes to a place that's open.</figcaption></figure>
+
+      <h3>4.4 Places and neighbor reports</h3>
+      <div class="grid2">
+        <figure><a href="img/16-places.png"><img src="img/16-places.png" alt="Places tab" loading="lazy"></a><figcaption><b>Places tab.</b> Grouped by type with the nearest 3 shown first ("Show all" for the rest). Status is a dot <em>and</em> words.</figcaption></figure>
+        <div>
+          <figure><a href="img/04-popup.jpg"><img src="img/04-popup.jpg" alt="Fountain popup" loading="lazy"></a><figcaption><b>Place details.</b> "Directions" is the main button. "Report not working" is a quieter text link set apart from it.</figcaption></figure>
+          <figure style="margin-top:16px"><a href="img/05-undo-toast.jpg"><img src="img/05-undo-toast.jpg" alt="Undo toast" loading="lazy"></a><figcaption><b>Undo, not "Are you sure?"</b> Every report or removal can be undone from a pop-up message.</figcaption></figure>
+        </div>
+      </div>
+
+      <h3>4.5 Stay safe</h3>
+      <div class="grid2">
+        <figure><a href="img/06-stay-safe.jpg"><img src="img/06-stay-safe.jpg" alt="Stay safe tab" loading="lazy"></a><figcaption><b>Warning signs.</b> Heat stroke (emergency, one-tap 911) is kept separate from heat exhaustion (act now).</figcaption></figure>
+        <figure><a href="img/15-buddies.png"><img src="img/15-buddies.png" alt="Heat buddies" loading="lazy"></a><figcaption><b>Heat buddies.</b> Shows what's <em>left</em> to do. "Add" stays disabled until a name is typed, so no error message is ever needed.</figcaption></figure>
+      </div>
+
+      <h3>4.6 Help, language, and phones</h3>
+      <div class="grid3">
+        <figure><a href="img/07-help.jpg"><img src="img/07-help.jpg" alt="Help dialog" loading="lazy"></a><figcaption><b>Help</b> (press ?): three steps, keyboard shortcuts, and why the project exists.</figcaption></figure>
+        <figure><a href="img/08-spanish.jpg"><img src="img/08-spanish.jpg" alt="Spanish interface" loading="lazy"></a><figcaption><b>Español.</b> Every string, including the hour format, switches.</figcaption></figure>
+        <figure class="phone"><a href="img/10-mobile-route.jpg"><img src="img/10-mobile-route.jpg" alt="Mobile view" loading="lazy"></a><figcaption><b>Phone.</b> A floating "Find" button keeps the main action visible without scrolling.</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- ================= 5 ================= -->
+    <section id="process">
+      <h2><span class="num">5</span>Design process</h2>
+      <h3>Choosing the problem</h3>
+      <p>We started from a list of SDG-related ideas and checked which ones already exist. Resource finders, scam checkers and accessible route planners are crowded. A map that combines <em>heat risk by hour</em> with <em>what's open right now</em> was less covered, and it has a clear, testable task.</p>
+      <div class="todo">Describe your team's brainstorm in your own words: which other ideas you considered and why you chose this one.</div>
+
+      <h3>Iteration 1: single-page prototype</h3>
+      <p>Version 1 was a single HTML/JS file with the heat overlay, time slider, place pins and route finder. It proved the concept but had usability problems.</p>
+      <figure><a href="img/00-v1.jpg"><img src="img/00-v1.jpg" alt="Version 1 prototype" loading="lazy"></a><figcaption><b>Version 1.</b> A separate legend and layer panel, no mode indicator, and no undo. (Street tiles weren't loaded in this test capture.)</figcaption></figure>
+
+      <h3>Heuristic evaluation of version 1</h3>
+      <p>We reviewed v1 against Nielsen's heuristics and other lecture principles, rated severity (cosmetic, minor, major), and fixed each issue in version 2:</p>
+      <table>
+        <thead><tr><th>Problem in v1</th><th>Heuristic / principle</th><th>Severity</th><th>Fix in v2</th></tr></thead>
+        <tbody>
+          <tr><td>A forecast hour looked the same as "now", so users could act on the wrong hour</td><td>Visibility of system status · mode errors</td><td><span class="sev major">Major</span></td><td>"Now / Forecast" labels, a banner on the map, and "Back to now"</td></tr>
+          <tr><td>Map pins differed only by color</td><td>Don't rely on color alone (color blindness)</td><td><span class="sev major">Major</span></td><td>Different shapes per type, plus a × badge on closed places</td></tr>
+          <tr><td>On phones, the main button was below the map</td><td>Efficiency · Fitts's law</td><td><span class="sev major">Major</span></td><td>A floating "Find" button on the map</td></tr>
+          <tr><td>Reporting a fountain or removing a name couldn't be undone</td><td>User control &amp; freedom · reversibility</td><td><span class="sev major">Major</span></td><td>Undo in a pop-up message instead of confirmation dialogs</td></tr>
+          <tr><td>On phones, layer toggles were unlabeled color squares</td><td>Recognition over recall · icons need labels</td><td><span class="sev minor">Minor</span></td><td>A map key with names and pin symbols</td></tr>
+          <tr><td>"Report broken" was styled like "Directions" and sat right next to it</td><td>Error prevention · description slips</td><td><span class="sev minor">Minor</span></td><td>Made it a quiet text link placed apart from Directions</td></tr>
+          <tr><td>Legend and layer toggles were two separate panels</td><td>Aesthetic &amp; minimalist · double duty</td><td><span class="sev minor">Minor</span></td><td>Combined into one map key</td></tr>
+          <tr><td>All 26 places were listed at once</td><td>Minimalist design · progressive disclosure</td><td><span class="sev minor">Minor</span></td><td>Grouped by type, nearest 3 first, "Show all"</td></tr>
+          <tr><td>Header buttons "ES", "A+" and ⓘ had no words</td><td>Match with the real world · labels</td><td><span class="sev minor">Minor</span></td><td>Labeled "Help", "Español", "Larger text"</td></tr>
+          <tr><td>Zoom buttons overlapped the time bar</td><td>Aesthetic</td><td><span class="sev cos">Cosmetic</span></td><td>Tools now move with the time bar's height</td></tr>
+        </tbody>
+      </table>
+      <div class="todo">Add findings from your own heuristic evaluation or cognitive walkthrough (each team member going through the UI twice), especially problems we haven't fixed yet.</div>
+
+      <h3>Iteration 2: Svelte rebuild</h3>
+      <p>Version 2 is a rebuild in Svelte (the course framework), split into components, with the fixes above. During testing we found and fixed another bug: reporting a fountain made the map jump back to the route (see <a href="#implementation">Implementation</a>).</p>
+    </section>
+
+    <!-- ================= 6 ================= -->
+    <section id="principles">
+      <h2><span class="num">6</span>Design principles applied</h2>
+      <table>
+        <thead><tr><th>Course concept</th><th>Where it shows up</th></tr></thead>
+        <tbody>
+          <tr><td><b>Affordances &amp; signifiers</b></td><td>The "You · drag me" tag on the location dot (hidden after the first drag), a resize cursor on the hourly bars, underlined clickable titles</td></tr>
+          <tr><td><b>Constraints</b></td><td>"Add" is disabled while the name is empty. Routes only use places that are open.</td></tr>
+          <tr><td><b>Mapping</b></td><td>The hourly bars sit right above the slider they control. Map key symbols match the pins.</td></tr>
+          <tr><td><b>Feedback</b></td><td>The heat map recolors instantly, "Finding you…" shows while locating, a pop-up message confirms every change, and the destination pin is highlighted.</td></tr>
+          <tr><td><b>Consistency / regularity</b></td><td>One icon set across pins, key and lists. Exactly one style each for primary, secondary, ghost and link buttons.</td></tr>
+          <tr><td><b>Simplicity: reduction</b></td><td>The open-centers list hides once a route is shown. One primary action per screen.</td></tr>
+          <tr><td><b>Simplicity: double duty</b></td><td>The map key is both legend and layer toggles. The hourly bars are both chart and control.</td></tr>
+          <tr><td><b>Progressive disclosure &amp; choice overload</b></td><td>One recommendation plus two alternatives. Lists expand on request.</td></tr>
+          <tr><td><b>Working memory under stress</b></td><td>Route steps are written out and stay visible.</td></tr>
+          <tr><td><b>Motivation: what's left</b></td><td>"2 left to check on today" with a progress bar</td></tr>
+          <tr><td><b>Direct manipulation</b></td><td>Drag the "you" dot, scrub the hours, and drag or zoom the map, all with continuous, reversible feedback.</td></tr>
+          <tr><td><b>Flexibility &amp; efficiency</b></td><td>Keyboard shortcuts (← → N F ?) for experts, listed in Help</td></tr>
+          <tr><td><b>Error messages</b></td><td>Location errors are plain, say what happened, and offer a fix ("…or drag the black dot to where you are").</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Color</h3>
+      <p>We followed the <b>60-30-10 rule</b>: 60% warm neutral surfaces, 30% dark ink, 10% teal accent used <em>only</em> for actions. The teal also reads as "cool" against the warm heat colors. The heat scale (yellow → dark red, no pure red) is used only for data, and it gets steadily darker so it still reads for users with red-green color blindness.</p>
+      <div class="swatches" aria-label="Palette">
+        <div style="flex:6;background:#f7f4ef;color:#655c53">60% · #F7F4EF</div>
+        <div style="flex:3;background:#1f1b16;color:#fff">30% · #1F1B16</div>
+        <div style="flex:1;background:#0e7490;color:#fff">10%</div>
+      </div>
+      <div class="heat" aria-label="Heat scale"></div>
+      <p style="font-size:.85rem;color:var(--muted);margin-top:6px">Heat-index scale, 80–120°F, based on National Weather Service heat-index bands (Caution, Extreme caution, Danger).</p>
+    </section>
+
+    <!-- ================= 7 ================= -->
+    <section id="implementation">
+      <h2><span class="num">7</span>Implementation</h2>
+      <p><b>Stack:</b> Svelte 5 (runes) + Vite, Leaflet with OpenStreetMap tiles, hosted on GitHub Pages from the <code>docs/</code> build folder. No backend: preferences, check-ins and ratings are saved in the browser's <code>localStorage</code>.</p>
+      <pre class="tree"><code>src/
+├─ App.svelte              layout, shortcuts, mode banner
+├─ lib/
+│  ├─ data.js              sample places, heat model, route planner
+│  ├─ state.svelte.js      shared $state, actions (undo, rate, report…)
+│  ├─ i18n.js              English / Spanish strings
+│  └─ icons.js             one SVG icon set
+└─ components/
+   ├─ MapView.svelte       Leaflet map, heat grid, pins, route
+   ├─ TimeBar.svelte       scrubbable hourly bars + slider
+   ├─ MapKey.svelte        legend + layer toggles
+   ├─ CoolDownTab / RouteCard / CondCard / PlacesTab / SafeTab
+   └─ Toast / HelpDialog / Header / Icon</code></pre>
+
+      <h3>Heat model</h3>
+      <p>The forecast "feels like" curve for the day is adjusted per block by blending hot spots (low tree canopy) and cool spots (parks) with Gaussian falloff. After dark, hot blocks keep 30% more of their extra heat, because heat islands are strongest after sunset [3].</p>
+      <pre><code>export function feelsAt(i, lat, lng) {
+  const a = adjAt(lat, lng);                       // + hot spots, − parks
+  const night = HOURS[i] &gt;= 19 || HOURS[i] &lt;= 8;  // heat islands linger at night
+  return Math.round(FEELS[i] + (a &gt; 0 &amp;&amp; night ? a * 1.3 : a));
+}</code></pre>
+
+      <h3>Route recommendation</h3>
+      <p><code>planRoute()</code> filters cooling centers open at the selected hour, sorts them by distance, and adds a working fountain if it adds less than 250 m of detour. It then samples the heat model along the path to label the route "Mostly unshaded", "Some shade" or "Shady". Walk time uses 70 m/min (slower than normal, for heat) with a 1.25× street-grid detour factor.</p>
+
+      <h3>Challenges</h3>
+      <ul>
+        <li><b>Svelte effects vs. Leaflet.</b> The effect that fits the map to a new route also read the route itself, so <em>any</em> data change (like reporting a fountain) made the map jump. We wrapped that read in <code>untrack()</code> so only a new "Find" moves the map.</li>
+        <li><b>Map tiles.</b> Our first basemap provider started requiring an API key after we deployed, so we switched to OpenStreetMap and desaturated the tiles with CSS so the heat colors stand out.</li>
+        <li><b>Keeping controls above the time bar.</b> The time bar's height changes with screen size and text size, so a <code>ResizeObserver</code> sets a CSS variable that positions the zoom, locate and Find buttons.</li>
+      </ul>
+    </section>
+
+    <!-- ================= 8 ================= -->
+    <section id="evaluation">
+      <h2><span class="num">8</span>Evaluation</h2>
+      <p>CoolBlock has a built-in <b>self-reported ease rating</b>: after each "Find", users rate the task from 1 (very hard) to 5 (very easy). The Help screen shows the number of ratings, the average, and the <b>top-2-box %</b> (share who answered 4 or 5), the measures from the evaluation lecture.</p>
+      <h3>Proposed user test</h3>
+      <ol>
+        <li><b>Task A:</b> "It's 1 PM and you feel overheated. Find somewhere to cool down and tell me how long the walk is."</li>
+        <li><b>Task B:</b> "You want to run an errand this evening. When is the safest hour to go?"</li>
+        <li><b>Task C:</b> "The fountain on 5th &amp; Somerset is broken. Report it. Oops, you reported the wrong one; fix that."</li>
+        <li><b>Task D:</b> "Add your neighbor to your check-in list and mark that you called her."</li>
+      </ol>
+      <p>For each task, record success, time on task and errors (slips vs. mistakes), then collect the in-app ease rating and a System Usability Scale (SUS) survey at the end.</p>
+      <div class="todo">
+        Run the test with a few people (classmates count) and paste the results here. A simple table is enough: participant, task, success (Y/N), time, errors, ease rating, plus quotes and any themes you noticed. With a small sample, report the counts and averages rather than statistics.
+      </div>
+    </section>
+
+    <!-- ================= 9 ================= -->
+    <section id="future">
+      <h2><span class="num">9</span>Limitations &amp; next steps</h2>
+      <ul>
+        <li><b>Sample data.</b> Places, hours, reports and heat values are made up for North Philadelphia. A real version would use National Weather Service heat-index forecasts, the city's official cooling-center list, and tree-canopy / land-surface temperature data.</li>
+        <li><b>Straight-line routes.</b> Real walking directions that prefer shade would need a routing engine.</li>
+        <li><b>Not everyone has a smartphone.</b> A text-message version ("text COOL to …") and printed maps at bus stops would reach more people.</li>
+        <li><b>Shared reports need a backend.</b> Fountain reports are only saved in your own browser for now. A real version needs a server and abuse protection.</li>
+        <li><b>Accessibility testing.</b> Keyboard and screen-reader labels are in place, but we still need to test with real assistive-technology users.</li>
+        <li><b>Transportation.</b> Rides and transit to cooling centers were a top barrier in the research [6]. A future version could link to free heat-emergency rides.</li>
+      </ul>
+    </section>
+
+    <!-- ================= 10 ================= -->
+    <section id="video">
+      <h2><span class="num">10</span>Demo video</h2>
+      <div class="todo">
+        Record a 2–3 minute screen recording and embed or link it here. Suggested script:
+        <ol style="margin:6px 0 0">
+          <li>The problem in one sentence (stat from section 1).</li>
+          <li>Rosa's story: open the app → "Find the nearest cool place" → route card.</li>
+          <li>Drag the time bar to 9 PM: forecast banner, closed places, new route.</li>
+          <li>Report a fountain → Undo.</li>
+          <li>Stay safe tab and heat buddies → switch to Español → phone view.</li>
+          <li>Close with one design principle you're proud of.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ================= 11 ================= -->
+    <section id="ai">
+      <h2><span class="num">11</span>AI use</h2>
+      <p>We used <b>Claude</b> (Anthropic) during this project. Here is what it did:</p>
+      <ul>
+        <li>Brainstormed project ideas and searched for existing apps for each idea.</li>
+        <li>Wrote the first prototype (single HTML file) and the Svelte rebuild, including the heat model, route planner, components, and English/Spanish text.</li>
+        <li>Read our lecture slides and suggested design changes based on them (the heuristic-evaluation table above).</li>
+        <li>Set up the GitHub repository and GitHub Pages deployment.</li>
+        <li>Drafted this documentation page and took the screenshots.</li>
+      </ul>
+      <div class="todo">
+        The course asks you to document how <em>you</em> went beyond what AI suggested. Be specific. For example: which AI suggestions you rejected or changed and why, design decisions you made yourselves, what you learned from user testing and changed as a result, code you wrote or rewrote, and how you checked the AI's facts and code.
+      </div>
+    </section>
+
+    <!-- ================= 12 ================= -->
+    <section id="team">
+      <h2><span class="num">12</span>Team contributions</h2>
+      <div class="todo">List each team member and what they contributed (research, sketches, design decisions, code, testing, documentation, video). This also feeds the peer/self assessment.</div>
+    </section>
+
+    <!-- ================= Refs ================= -->
+    <section id="refs">
+      <h2>References</h2>
+      <ol class="refs">
+        <li>CDC. <i>QuickStats: Percentage Distribution of Heat-Related Deaths, by Age Group — United States, 2024.</i> MMWR 75(34). <a href="https://www.cdc.gov/mmwr/volumes/75/wr/pdfs/mm7534a3-H.pdf">cdc.gov</a></li>
+        <li>Vaidyanathan A., et al. <i>Heat-Related Deaths — United States, 2004–2018.</i> MMWR 69(24):729–734, 2020. <a href="https://www.cdc.gov/mmwr/volumes/69/wr/mm6924a1.htm">cdc.gov</a></li>
+        <li>U.S. EPA. <i>Learn About Heat Island Effects.</i> <a href="https://www.epa.gov/heatislands/learn-about-heat-island-effects">epa.gov</a></li>
+        <li>U.S. EPA. <i>What Are Heat Islands?</i> <a href="https://www.epa.gov/heatislands/what-are-heat-islands">epa.gov</a></li>
+        <li>Thompson D. <i>As heat waves hit U.S., poll finds most can't locate local cooling station.</i> Medical Xpress / HealthDay, Aug. 2024. <a href="https://medicalxpress.com/news/2024-08-poll-local-cooling-station.pdf">medicalxpress.com</a></li>
+        <li>Gettel A., et al. <i>Notes from the Field: Assessment of Awareness, Use, and Access Barriers to Cooling Centers in Maricopa County, Arizona — August 1–September 15, 2023.</i> MMWR 74(14), 2025. <a href="https://www.cdc.gov/mmwr/volumes/74/wr/mm7414a4.htm">cdc.gov</a></li>
+        <li>Associated Press. <i>Deadly heat waves threaten older people as summer nears</i> (via NBC Philadelphia). <a href="https://www.nbcphiladelphia.com/news/national-international/deadly-heat-waves-threaten-older-people-as-summer-nears/3556519/">nbcphiladelphia.com</a></li>
+        <li>NPR. <i>NPR spent 2 years tracking deaths from heat. We found a staggering hidden toll</i>, Aug. 2026. <a href="https://www.npr.org/2026/08/31/nx-s1-5724225/heat-wave-death-toll-tracker">npr.org</a></li>
+        <li>Benadjaoud Y., Hutchinson B. <i>As much of the US braces for extreme heat, statistics show 2,000 die from it annually.</i> ABC News, July 28, 2025. <a href="https://abcnews.com/Health/us-braces-extreme-heat-statistics-show-2000die/story?id=124136576">abcnews.com</a></li>
+        <li>Nielsen J. <i>10 Usability Heuristics for User Interface Design.</i> Nielsen Norman Group. <a href="https://www.nngroup.com/articles/ten-usability-heuristics/">nngroup.com</a></li>
+        <li>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. Mapping library: <a href="https://leafletjs.com/">Leaflet</a>.</li>
+      </ol>
+    </section>
+  </main>
+</div>
+
+<footer>CoolBlock · Project 3: UI for Good · Prototype with sample data. In an emergency, call 911.</footer>
+</body>
+</html>

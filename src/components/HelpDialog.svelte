@@ -43,6 +43,6 @@
       <p class="muted small">{t('testNone')}</p>
     {/if}
 
-    <div class="dlg-foot"><button class="btn-primary slim" onclick={() => (app.help = false)}>{t('close')}</button></div>
+    <div class="dlg-foot"><a class="linkbtn" href="./documentation/" style="margin-right:auto;align-self:center">{t('docsLink')}</a><button class="btn-primary slim" onclick={() => (app.help = false)}>{t('close')}</button></div>
   </div>
 </dialog>

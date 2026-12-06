@@ -1,6 +1,6 @@
 <script>
   import L from 'leaflet';
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import Icon from './Icon.svelte';
   import { ICON } from '../lib/icons.js';
   import { app, t, L as Lang, fmtH, hour, getRoute, moveYou, toggleReport } from '../lib/state.svelte.js';
@@ -119,7 +119,8 @@
   // Fit the route when the user asks for one
   $effect(() => {
     const tok = app.flyToken; if (!ready || !tok) return;
-    const r = getRoute(); if (!r) return;
+    // untrack: only a new "Find" request should move the map, not later data changes
+    const r = untrack(() => getRoute()); if (!r) return;
     const tb = document.querySelector('.timebar');
     map.flyToBounds(L.latLngBounds(r.pts.map(p => [p.lat, p.lng])).pad(.35), { paddingBottomRight: [0, tb.offsetHeight + 20], duration: .8, maxZoom: 16 });
     if (window.innerWidth <= 860) el.scrollIntoView({ behavior: 'smooth' });
@@ -127,11 +128,13 @@
   // Open a place from a list
   $effect(() => {
     const f = app.focus; if (!ready || !f) return;
-    const p = app.places.find(x => x.id === f.id);
-    if (!app.show[p.type]) app.show[p.type] = true;
-    map.flyTo([p.lat, p.lng], 16, { duration: .6 });
-    setTimeout(() => markers[p.id].openPopup(), 650);
-    if (window.innerWidth <= 860) el.scrollIntoView({ behavior: 'smooth' });
+    untrack(() => {
+      const p = app.places.find(x => x.id === f.id);
+      if (!app.show[p.type]) app.show[p.type] = true;
+      map.flyTo([p.lat, p.lng], 16, { duration: .6 });
+      setTimeout(() => markers[p.id].openPopup(), 650);
+      if (window.innerWidth <= 860) el.scrollIntoView({ behavior: 'smooth' });
+    });
   });
   // Re-render an open popup when language or hour changes
   $effect(() => { void app.lang; void app.hi; if (ready) map.closePopup(); });

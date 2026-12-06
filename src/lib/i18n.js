@@ -52,7 +52,7 @@ en: {
              ['Find a cool place','Tap the big button. You get the nearest open cooling center, the walk time and a water stop.'],
              ['Look out for others','The “Stay safe” tab lists warning signs and keeps a check-in list for neighbors.']],
   shortcutsT:'Keyboard shortcuts', shortcuts:[['← →','Earlier / later hour'],['N','Back to now'],['F','Find the nearest cool place'],['?','Open this help']],
-  whyT:'Why CoolBlock?', close:'Close',
+  whyT:'Why CoolBlock?', close:'Close', docsLink:'Project documentation →',
   testT:'Test-session ratings', testNone:'No ratings yet. They appear here after people rate the “find” task.',
   testSum:(n,avg,top)=>`${n} rating${n===1?'':'s'} · average ${avg} out of 5 · ${top}% said easy or very easy`, clearRatings:'Clear ratings',
 },
@@ -108,7 +108,7 @@ es: {
              ['Busca un lugar fresco','Toca el botón grande. Verás el centro abierto más cercano, el tiempo a pie y una parada para agua.'],
              ['Cuida a otros','La pestaña “Cuídate” muestra señales de alerta y una lista para comunicarte con tus vecinos.']],
   shortcutsT:'Atajos de teclado', shortcuts:[['← →','Hora anterior / siguiente'],['N','Volver a ahora'],['F','Buscar el lugar fresco más cercano'],['?','Abrir esta ayuda']],
-  whyT:'¿Por qué CoolBlock?', close:'Cerrar',
+  whyT:'¿Por qué CoolBlock?', close:'Cerrar', docsLink:'Documentación del proyecto →',
   testT:'Calificaciones de prueba', testNone:'Todavía no hay calificaciones. Aparecen aquí cuando alguien califica la búsqueda.',
   testSum:(n,avg,top)=>`${n} calificación${n===1?'':'es'} · promedio ${avg} de 5 · ${top}% dijo fácil o muy fácil`, clearRatings:'Borrar calificaciones',
 }};
