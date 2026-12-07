@@ -4,8 +4,9 @@
 export const HOURS = Array.from({ length: 18 }, (_, i) => i + 6); // 6 AM .. 11 PM
 export const TEMP  = [79,80,82,85,88,91,93,95,97,98,98,97,95,92,89,87,85,84];
 export const FEELS = [82,84,87,91,96,101,104,107,110,111,111,109,105,100,95,92,89,87];
-export const BBOX  = { s: 39.966, n: 40.017, w: -75.196, e: -75.114 };
-export const ROWS = 22, COLS = 28;
+// 5 × 5 miles (≈ 8 km a side) centered on North Philadelphia
+export const BBOX  = { s: 39.9553, n: 40.0277, w: -75.2022, e: -75.1078 };
+export const ROWS = 32, COLS = 32;   // ≈ 250 m cells
 export const DEFAULT_YOU = { lat: 39.9990, lng: -75.1405 };
 
 // "Now" for the demo = the real clock hour if it falls in the forecast window, else 2 PM.
@@ -15,10 +16,12 @@ export const NOW_I = h >= 6 && h <= 23 ? h - 6 : 8;
 // Urban heat island hot spots (little tree cover, lots of pavement) and cool spots (parks)
 const HOT  = [{lat:39.999,lng:-75.133,r:.011,a:6.5},{lat:39.986,lng:-75.149,r:.009,a:4.5},
               {lat:40.009,lng:-75.124,r:.009,a:5.5},{lat:39.974,lng:-75.165,r:.008,a:3.5},
-              {lat:40.004,lng:-75.160,r:.007,a:3}];
+              {lat:40.004,lng:-75.160,r:.007,a:3},{lat:39.961,lng:-75.158,r:.009,a:4},
+              {lat:40.024,lng:-75.145,r:.010,a:4.5},{lat:39.985,lng:-75.111,r:.009,a:5}];
 const COOL = [{lat:39.993,lng:-75.191,r:.012,a:-7},{lat:40.0115,lng:-75.1445,r:.005,a:-4.5},
               {lat:39.9825,lng:-75.1365,r:.0032,a:-3.5},{lat:39.9885,lng:-75.153,r:.003,a:-3},
-              {lat:39.979,lng:-75.181,r:.006,a:-3.5}];
+              {lat:39.979,lng:-75.181,r:.006,a:-3.5},{lat:40.006,lng:-75.196,r:.012,a:-5.5},
+              {lat:39.962,lng:-75.122,r:.005,a:-4},{lat:39.974,lng:-75.111,r:.005,a:-4}];
 
 export const PLACES = [
   // Cooling centers: o/c = opening and closing hour (24 h clock)
@@ -30,6 +33,10 @@ export const PLACES = [
   {id:'c6',type:'cool',name:'Cecil B. Moore Cooling Station',lat:39.9795,lng:-75.1585,o:10,c:22,amen:['ac','seat','water','rest']},
   {id:'c7',type:'cool',name:'Strawberry Mansion Rec',lat:39.9932,lng:-75.1792,o:11,c:19,amen:['ac','spray','rest','pets']},
   {id:'c8',type:'cool',name:'Kensington Overnight Respite Center',lat:39.9962,lng:-75.1238,o:0,c:24,amen:['ac','seat','meal','rest','wc','pets']},
+  {id:'c9',type:'cool',name:'Spring Garden Library',lat:39.9625,lng:-75.1650,o:10,c:19,amen:['ac','seat','rest','wc']},
+  {id:'c10',type:'cool',name:'Logan Senior Center',lat:40.0250,lng:-75.1460,o:8,c:20,amen:['ac','seat','meal','wc','sen']},
+  {id:'c11',type:'cool',name:'Port Richmond Rec Center',lat:39.9840,lng:-75.1120,o:11,c:21,amen:['ac','spray','rest','pets']},
+  {id:'c12',type:'cool',name:'East Falls Community Center',lat:40.0120,lng:-75.1920,o:10,c:20,amen:['ac','seat','water','wc']},
   // Water: ok = working, rep = minutes since last neighbor report, by = number of neighbors confirming
   {id:'w1',type:'water',name:'Fountain · 5th & Somerset',lat:39.9952,lng:-75.1395,ok:true,rep:20,by:3},
   {id:'w2',type:'water',name:'Fountain · Norris Square',lat:39.9822,lng:-75.1372,ok:true,rep:45,by:2},
@@ -43,6 +50,10 @@ export const PLACES = [
   {id:'w10',type:'water',name:'Bottle filler · 22nd & Lehigh',lat:39.9963,lng:-75.1675,ok:true,rep:50,by:2},
   {id:'w11',type:'water',name:'Fountain · Kensington & Cambria',lat:40.0060,lng:-75.1190,ok:true,rep:30,by:2},
   {id:'w12',type:'water',name:'Fountain · 8th & Venango',lat:40.0078,lng:-75.1390,ok:true,rep:70,by:1},
+  {id:'w13',type:'water',name:'Fountain · Penn Treaty Park',lat:39.9665,lng:-75.1285,ok:true,rep:40,by:2},
+  {id:'w14',type:'water',name:'Bottle filler · Broad & Olney',lat:40.0255,lng:-75.1440,ok:true,rep:25,by:3},
+  {id:'w15',type:'water',name:'Fountain · 19th & Fairmount',lat:39.9670,lng:-75.1700,ok:false,rep:80,by:1},
+  {id:'w16',type:'water',name:'Fountain · Aramingo & Lehigh',lat:39.9800,lng:-75.1150,ok:true,rep:55,by:2},
   // Shade & spray grounds
   {id:'s1',type:'shade',name:'East Fairmount Park',lat:39.9935,lng:-75.1885,amen:['trees','bench'],o:6,c:22},
   {id:'s2',type:'shade',name:'Norris Square Park',lat:39.9826,lng:-75.1360,amen:['trees','bench','spray'],o:7,c:21},
@@ -50,6 +61,9 @@ export const PLACES = [
   {id:'s4',type:'shade',name:'Fotteral Square',lat:39.9888,lng:-75.1527,amen:['trees','bench'],o:6,c:22},
   {id:'s5',type:'shade',name:'Waterloo Playground spray ground',lat:39.9900,lng:-75.1360,amen:['spray','bench'],o:11,c:19},
   {id:'s6',type:'shade',name:'Dendy Rec spray ground',lat:39.9785,lng:-75.1640,amen:['spray','trees'],o:11,c:19},
+  {id:'s7',type:'shade',name:'Penn Treaty Park',lat:39.9660,lng:-75.1298,amen:['trees','bench'],o:6,c:22},
+  {id:'s8',type:'shade',name:'Fisher Park',lat:40.0235,lng:-75.1300,amen:['trees','bench'],o:6,c:22},
+  {id:'s9',type:'shade',name:'Laurel Hill woods',lat:40.0040,lng:-75.1880,amen:['trees'],o:6,c:21},
 ];
 
 /* ---------- Heat model ---------- */
