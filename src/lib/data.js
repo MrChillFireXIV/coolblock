@@ -4,7 +4,8 @@
 export const HOURS = Array.from({ length: 18 }, (_, i) => i + 6); // 6 AM .. 11 PM
 export const TEMP  = [79,80,82,85,88,91,93,95,97,98,98,97,95,92,89,87,85,84];
 export const FEELS = [82,84,87,91,96,101,104,107,110,111,111,109,105,100,95,92,89,87];
-// 5 × 5 miles (≈ 8 km a side). Default area is centered on North Philadelphia.
+// A circle 5 miles across (2.5-mile radius). Default area is centered on North Philadelphia.
+export const RADIUS = 4023;   // meters (2.5 miles)
 export const DEFAULT_CENTER = { lat: 39.9915, lng: -75.155 };
 const HALF = { lat: 0.0362, lng: 0.0472 };
 export const bboxFor = c => ({ s: c.lat - HALF.lat, n: c.lat + HALF.lat, w: c.lng - HALF.lng, e: c.lng + HALF.lng });
@@ -37,9 +38,9 @@ export const PLACES = [
   {id:'c7',type:'cool',name:'Strawberry Mansion Rec',lat:39.9932,lng:-75.1792,o:11,c:19,amen:['ac','spray','rest','pets']},
   {id:'c8',type:'cool',name:'Kensington Overnight Respite Center',lat:39.9962,lng:-75.1238,o:0,c:24,amen:['ac','seat','meal','rest','wc','pets']},
   {id:'c9',type:'cool',name:'Spring Garden Library',lat:39.9625,lng:-75.1650,o:10,c:19,amen:['ac','seat','rest','wc']},
-  {id:'c10',type:'cool',name:'Logan Senior Center',lat:40.0250,lng:-75.1460,o:8,c:20,amen:['ac','seat','meal','wc','sen']},
+  {id:'c10',type:'cool',name:'Logan Senior Center',lat:40.0205,lng:-75.1470,o:8,c:20,amen:['ac','seat','meal','wc','sen']},
   {id:'c11',type:'cool',name:'Port Richmond Rec Center',lat:39.9840,lng:-75.1120,o:11,c:21,amen:['ac','spray','rest','pets']},
-  {id:'c12',type:'cool',name:'East Falls Community Center',lat:40.0120,lng:-75.1920,o:10,c:20,amen:['ac','seat','water','wc']},
+  {id:'c12',type:'cool',name:'East Falls Community Center',lat:40.0095,lng:-75.1850,o:10,c:20,amen:['ac','seat','water','wc']},
   // Water: ok = working, rep = minutes since last neighbor report, by = number of neighbors confirming
   {id:'w1',type:'water',name:'Fountain · 5th & Somerset',lat:39.9952,lng:-75.1395,ok:true,rep:20,by:3},
   {id:'w2',type:'water',name:'Fountain · Norris Square',lat:39.9822,lng:-75.1372,ok:true,rep:45,by:2},
@@ -54,7 +55,7 @@ export const PLACES = [
   {id:'w11',type:'water',name:'Fountain · Kensington & Cambria',lat:40.0060,lng:-75.1190,ok:true,rep:30,by:2},
   {id:'w12',type:'water',name:'Fountain · 8th & Venango',lat:40.0078,lng:-75.1390,ok:true,rep:70,by:1},
   {id:'w13',type:'water',name:'Fountain · Penn Treaty Park',lat:39.9665,lng:-75.1285,ok:true,rep:40,by:2},
-  {id:'w14',type:'water',name:'Bottle filler · Broad & Olney',lat:40.0255,lng:-75.1440,ok:true,rep:25,by:3},
+  {id:'w14',type:'water',name:'Bottle filler · Broad & Olney',lat:40.0210,lng:-75.1455,ok:true,rep:25,by:3},
   {id:'w15',type:'water',name:'Fountain · 19th & Fairmount',lat:39.9670,lng:-75.1700,ok:false,rep:80,by:1},
   {id:'w16',type:'water',name:'Fountain · Aramingo & Lehigh',lat:39.9800,lng:-75.1150,ok:true,rep:55,by:2},
   // Shade & spray grounds
@@ -65,12 +66,18 @@ export const PLACES = [
   {id:'s5',type:'shade',name:'Waterloo Playground spray ground',lat:39.9900,lng:-75.1360,amen:['spray','bench'],o:11,c:19},
   {id:'s6',type:'shade',name:'Dendy Rec spray ground',lat:39.9785,lng:-75.1640,amen:['spray','trees'],o:11,c:19},
   {id:'s7',type:'shade',name:'Penn Treaty Park',lat:39.9660,lng:-75.1298,amen:['trees','bench'],o:6,c:22},
-  {id:'s8',type:'shade',name:'Fisher Park',lat:40.0235,lng:-75.1300,amen:['trees','bench'],o:6,c:22},
+  {id:'s8',type:'shade',name:'Fisher Park',lat:40.0175,lng:-75.1330,amen:['trees','bench'],o:6,c:22},
   {id:'s9',type:'shade',name:'Laurel Hill woods',lat:40.0040,lng:-75.1880,amen:['trees'],o:6,c:21},
 ];
 
 /* ---------- Areas ---------- */
 export const DEFAULT_AREA = { center: DEFAULT_CENTER, bbox: BBOX, hot: HOT, cool: COOL, places: PLACES, custom: false };
+export const inArea = (p, area = DEFAULT_AREA) => dist(p, area.center) <= RADIUS;
+// Share of a circle (radius R) overlapped by another circle whose center is d meters away
+function overlapShare(d) {
+  const R = RADIUS; if (d >= 2 * R) return 0;
+  return (2 * R * R * Math.acos(d / (2 * R)) - (d / 2) * Math.sqrt(4 * R * R - d * d)) / (Math.PI * R * R);
+}
 
 // Seeded random numbers, so the same spot always gets the same made-up area
 function rng(seed) {
@@ -97,12 +104,15 @@ export function makeArea(center) {
   const pick = a => a[Math.floor(r() * a.length)];
   const used = new Set();
   const uname = f => { let n, k = 0; do { n = f(); k++; } while (used.has(n) && k < 30); used.add(n); return n; };
-  const raw = (m = .06) => ({ lat: bbox.s + (bbox.n - bbox.s) * (m + r() * (1 - 2 * m)), lng: bbox.w + (bbox.e - bbox.w) * (m + r() * (1 - 2 * m)) });
-  // Never invent places inside the original North Philadelphia area: the real sample places are used there
-  const pt = (m) => { for (let k = 0; k < 60; k++) { const q = raw(m); if (!inBBox(q, BBOX)) return q; } return null; };
-  // Fewer invented places when part of the new area overlaps the original one
-  const ov = Math.max(0, Math.min(bbox.n, BBOX.n) - Math.max(bbox.s, BBOX.s)) * Math.max(0, Math.min(bbox.e, BBOX.e) - Math.max(bbox.w, BBOX.w));
-  const share = 1 - ov / ((bbox.n - bbox.s) * (bbox.e - bbox.w));
+  // Random point inside the circle (uniform), kept a little away from the edge
+  const raw = (m = .94) => {
+    const a = r() * 2 * Math.PI, k = Math.sqrt(r()) * m;
+    return { lat: center.lat + Math.sin(a) * k * HALF.lat, lng: center.lng + Math.cos(a) * k * HALF.lng };
+  };
+  // Never invent places inside the original North Philadelphia circle: the real sample places are used there
+  const pt = (m) => { for (let k = 0; k < 60; k++) { const q = raw(m); if (!inArea(q)) return q; } return null; };
+  // Fewer invented places when part of the new circle overlaps the original one
+  const share = 1 - overlapShare(dist(center, DEFAULT_CENTER));
   const count = n => Math.round(n * share);
 
   const places = [];
@@ -127,12 +137,12 @@ export function makeArea(center) {
     places.push(p); shade.push(p);
   }
   // Hot spots: pavement-heavy areas. Cool spots: random green areas + every park.
-  const spots = (n, f) => Array.from({ length: count(n) }, () => pt(0)).filter(Boolean).map(f);
+  const spots = (n, f) => Array.from({ length: count(n) }, () => pt(1)).filter(Boolean).map(f);
   const hot = [...HOT, ...spots(6, q => ({ ...q, r: .007 + r() * .006, a: 3 + r() * 3.5 }))];
   const cool = [...COOL, ...spots(4, q => ({ ...q, r: .005 + r() * .008, a: -(3 + r() * 4) })),
                 ...shade.map(p => ({ lat: p.lat, lng: p.lng, r: .0035, a: -3 }))];
   // Keep the original places that fall inside the new area
-  const kept = PLACES.filter(p => inBBox(p, bbox));
+  const kept = PLACES.filter(p => dist(p, center) <= RADIUS);
   return { center: { ...center }, bbox, hot, cool, places: [...kept, ...places], custom: true };
 }
 

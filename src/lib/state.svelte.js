@@ -1,4 +1,4 @@
-import { NOW_I, HOURS, DEFAULT_YOU, DEFAULT_AREA, BBOX, inBBox, planRoute, makeArea } from './data.js';
+import { NOW_I, HOURS, DEFAULT_YOU, DEFAULT_AREA, inArea, planRoute, makeArea } from './data.js';
 import { STR } from './i18n.js';
 
 const store = {
@@ -57,7 +57,7 @@ export function findNearest() {
 export function chooseTarget(id) { app.routeTarget = id; app.flyToken++; }
 // Rebuild the 5 × 5 mile area around a point (made-up places), or go back to North Philadelphia
 export function recenter(center) {
-  const a = makeArea(center && inBBox(center, BBOX) ? null : center);
+  const a = makeArea(center && inArea(center) ? null : center);
   app.area = a;
   app.places = a.places.map(p => ({ ...p }));
   app.routeOn = false; app.routeTarget = null; app.notice = null; app.areaToken = (app.areaToken || 0) + 1;

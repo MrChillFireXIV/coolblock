@@ -8,8 +8,8 @@
   import HelpDialog from './components/HelpDialog.svelte';
   import Icon from './components/Icon.svelte';
   import { app, t, fmtH, hour, isNow, setHour, backToNow, findNearest, recenter } from './lib/state.svelte.js';
-  import { inBBox } from './lib/data.js';
-  const outside = $derived(!inBBox(app.you, app.area.bbox));
+  import { inArea } from './lib/data.js';
+  const outside = $derived(!inArea(app.you, app.area));
 
   $effect(() => { document.documentElement.lang = app.lang; });
   $effect(() => { document.documentElement.classList.toggle('big', app.big); });

@@ -4,11 +4,13 @@
   import Icon from './Icon.svelte';
   import { ICON } from '../lib/icons.js';
   import { app, t, L as Lang, fmtH, hour, getRoute, moveYou, toggleReport } from '../lib/state.svelte.js';
-  import { ROWS, COLS, feelsAt, heatColor, isOpen, is24, dist, mins, inBBox, mapsUrl } from '../lib/data.js';
+  import { ROWS, COLS, RADIUS, feelsAt, heatColor, isOpen, is24, dist, mins, inArea, mapsUrl } from '../lib/data.js';
 
   let el;
   let ready = $state(false);
-  let map, heatLayer, groups, youMarker, routeLayer, cells = [], markers = {};
+  let map, heatLayer, heatImg, edge, groups, youMarker, routeLayer, cells = [], markers = {};
+  const PX = 640;   // heat image size in pixels (20 px per block cell)
+  const canvas = typeof document !== 'undefined' ? document.createElement('canvas') : null;
   const route = $derived(getRoute());
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -46,18 +48,28 @@
     heatLayer.clearLayers(); cells = [];
     for (const g of Object.values(groups)) g.clearLayers();
     markers = {};
-    const renderer = L.canvas({ padding: .5 });
-    const dLat = (B.n - B.s) / ROWS, dLng = (B.e - B.w) / COLS;
+    // Block cells (≈250 m) inside the circle; drawn onto one image clipped to a smooth circle edge
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
-      const s = B.s + r * dLat, w = B.w + c * dLng;
-      const rect = L.rectangle([[s, w], [s + dLat, w + dLng]], { renderer, stroke: false, fillOpacity: .42, interactive: false });
-      rect._c = { lat: s + dLat / 2, lng: w + dLng / 2 }; cells.push(rect); heatLayer.addLayer(rect);
+      const lat = B.n - (r + .5) * (B.n - B.s) / ROWS, lng = B.w + (c + .5) * (B.e - B.w) / COLS;
+      cells.push({ r, c, lat, lng });
     }
+    heatImg = L.imageOverlay(canvas.toDataURL(), [[B.s, B.w], [B.n, B.e]], { opacity: .5, interactive: false, className: 'heat-img' }).addTo(heatLayer);
+    edge = L.circle([app.area.center.lat, app.area.center.lng], { radius: RADIUS, fill: false, color: '#9a3412', weight: 1.5, opacity: .55, dashArray: '6 6', interactive: false }).addTo(heatLayer);
     for (const p of places) {
       const m = L.marker([p.lat, p.lng], { icon: pinIcon(p, untrack(hour), null), title: p.name, keyboard: true, riseOnHover: true });
       m.bindPopup(() => popupHTML(app.places.find(x => x.id === p.id)), { maxWidth: 280 });
       markers[p.id] = m; groups[p.type].addLayer(m);
     }
+  }
+
+  function paintHeat(i, area) {
+    canvas.width = canvas.height = PX;
+    const ctx = canvas.getContext('2d'), cw = PX / COLS, ch = PX / ROWS;
+    ctx.clearRect(0, 0, PX, PX);
+    ctx.save(); ctx.beginPath(); ctx.arc(PX / 2, PX / 2, PX / 2 - 1, 0, Math.PI * 2); ctx.clip();
+    for (const k of cells) { ctx.fillStyle = heatColor(feelsAt(i, k.lat, k.lng, area)); ctx.fillRect(Math.floor(k.c * cw), Math.floor(k.r * ch), Math.ceil(cw), Math.ceil(ch)); }
+    ctx.restore();
+    heatImg.setUrl(canvas.toDataURL());
   }
 
   onMount(() => {
@@ -104,7 +116,7 @@
   // Heat overlay follows the selected hour (immediate feedback)
   $effect(() => {
     const i = app.hi, area = app.area; void app.areaToken; if (!ready) return;
-    for (const r of cells) r.setStyle({ fillColor: heatColor(feelsAt(i, r._c.lat, r._c.lng, area)) });
+    paintHeat(i, area);
   });
   // Pins: open/closed at the selected hour, working/broken, highlighted destination
   $effect(() => {
@@ -169,7 +181,7 @@
       app.locating = false;
       const ll = { lat: pos.coords.latitude, lng: pos.coords.longitude };
       moveYou(ll, false); map.flyTo([ll.lat, ll.lng], 15);
-      if (!inBBox(ll, app.area.bbox)) { app.notice = t('locOut'); app.tab = 'now'; }
+      if (!inArea(ll, app.area)) { app.notice = t('locOut'); app.tab = 'now'; }
     }, () => { app.locating = false; app.notice = t('locFail'); app.tab = 'now'; }, { timeout: 8000 });
   }
 </script>
