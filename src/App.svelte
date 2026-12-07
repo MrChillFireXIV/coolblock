@@ -7,7 +7,7 @@
   import Toast from './components/Toast.svelte';
   import HelpDialog from './components/HelpDialog.svelte';
   import Icon from './components/Icon.svelte';
-  import { app, t, fmtH, hour, isNow, setHour, backToNow, findNearest, recenter, resetArea } from './lib/state.svelte.js';
+  import { app, t, fmtH, hour, isNow, setHour, backToNow, findNearest, recenter } from './lib/state.svelte.js';
   import { inBBox } from './lib/data.js';
   const outside = $derived(!inBBox(app.you, app.area.bbox));
 
@@ -54,11 +54,6 @@
         <div class="area-chip warn" role="status">
           <span>{t('outsideArea')}</span>
           <button class="chip-btn" onclick={() => recenter({ ...app.you })}><Icon name="locate" size={14} />{t('centerHere')}</button>
-        </div>
-      {:else if app.area.custom}
-        <div class="area-chip">
-          <span>{t('customArea')}</span>
-          <button class="linkbtn" onclick={resetArea}>{t('resetArea')}</button>
         </div>
       {/if}
     </div>
