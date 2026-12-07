@@ -12,7 +12,9 @@
   })));
 </script>
 
-<label class="switch"><input type="checkbox" bind:checked={app.openOnly}> <span>{t('openOnly')} ({fmtH(hour())})</span></label>
+{#if app.openOnly}
+  <p class="filter-note" role="status">{L().filterOn(fmtH(hour()))} <button class="linkbtn" onclick={() => (app.openOnly = false)}>{t('showAllPlaces')}</button></p>
+{/if}
 
 <!-- Progressive disclosure: nearest 3 per type, the rest on request -->
 {#each types as ty}

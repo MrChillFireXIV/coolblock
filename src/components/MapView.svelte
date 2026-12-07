@@ -91,8 +91,14 @@
   });
   // Pins: open/closed at the selected hour, working/broken, highlighted destination
   $effect(() => {
-    const h = hour(), best = route?.dest.id ?? null; if (!ready) return;
-    for (const p of app.places) { void p.ok; markers[p.id].setIcon(pinIcon(p, h, best)); }
+    const h = hour(), best = route?.dest.id ?? null, only = app.openOnly; if (!ready) return;
+    for (const p of app.places) {
+      void p.ok; const m = markers[p.id];
+      m.setIcon(pinIcon(p, h, best));
+      const show = !only || isOpen(p, h) || p.id === best;
+      if (show && !groups[p.type].hasLayer(m)) groups[p.type].addLayer(m);
+      if (!show && groups[p.type].hasLayer(m)) groups[p.type].removeLayer(m);
+    }
   });
   // Layer visibility
   $effect(() => {

@@ -1,6 +1,6 @@
 <script>
   import Icon from './Icon.svelte';
-  import { app, t } from '../lib/state.svelte.js';
+  import { app, t, L, fmtH, hour } from '../lib/state.svelte.js';
   // One panel does double duty: legend AND layer toggles. Each row shows the same symbol as the pins.
   let open = $state(typeof window !== 'undefined' ? window.innerWidth > 860 : true);
   const rows = ['cool', 'water', 'shade'];
@@ -27,6 +27,12 @@
           <span class="key-label">{t(k)}</span>
         </button>
       {/each}
+      <!-- Filter lives with the layers it filters (map + Places list) -->
+      <div class="key-sep"></div>
+      <button class="key-row" aria-pressed={app.openOnly} onclick={() => (app.openOnly = !app.openOnly)}>
+        <span class="chk" aria-hidden="true">{app.openOnly ? '✓' : ''}</span>
+        <span class="key-label">{L().openOnlyKey(fmtH(hour()))}</span>
+      </button>
     </div>
   {/if}
 </div>
