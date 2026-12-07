@@ -97,31 +97,43 @@ export function makeArea(center) {
   const pick = a => a[Math.floor(r() * a.length)];
   const used = new Set();
   const uname = f => { let n, k = 0; do { n = f(); k++; } while (used.has(n) && k < 30); used.add(n); return n; };
-  const pt = (m = .06) => ({ lat: bbox.s + (bbox.n - bbox.s) * (m + r() * (1 - 2 * m)), lng: bbox.w + (bbox.e - bbox.w) * (m + r() * (1 - 2 * m)) });
+  const raw = (m = .06) => ({ lat: bbox.s + (bbox.n - bbox.s) * (m + r() * (1 - 2 * m)), lng: bbox.w + (bbox.e - bbox.w) * (m + r() * (1 - 2 * m)) });
+  // Never invent places inside the original North Philadelphia area: the real sample places are used there
+  const pt = (m) => { for (let k = 0; k < 60; k++) { const q = raw(m); if (!inBBox(q, BBOX)) return q; } return null; };
+  // Fewer invented places when part of the new area overlaps the original one
+  const ov = Math.max(0, Math.min(bbox.n, BBOX.n) - Math.max(bbox.s, BBOX.s)) * Math.max(0, Math.min(bbox.e, BBOX.e) - Math.max(bbox.w, BBOX.w));
+  const share = 1 - ov / ((bbox.n - bbox.s) * (bbox.e - bbox.w));
+  const count = n => Math.round(n * share);
 
   const places = [];
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < count(12); i++) {
+    const at = pt(); if (!at) break;
     const [o, c] = i === 0 ? [0, 24] : pick(HOURS_T);
     const name = uname(() => i === 0 ? `${pick(TREES)} ${pick(ROADS)} Overnight Respite Center`
       : r() < .5 ? `${pick(TREES)} ${pick(ROADS)} ${pick(COOL_KINDS)}` : `${pick(TREES)}view ${pick(COOL_KINDS)}`);
-    places.push({ id: 'gc' + i, type: 'cool', name, ...pt(), o, c, amen: pick(COOL_AMEN) });
+    places.push({ id: 'gc' + i, type: 'cool', name, ...at, o, c, amen: pick(COOL_AMEN) });
   }
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i < count(16); i++) {
+    const at = pt(); if (!at) break;
     const name = uname(() => `${r() < .7 ? 'Fountain' : 'Bottle filler'} · ${pick(TREES)} & ${pick(NUMS)}`);
-    places.push({ id: 'gw' + i, type: 'water', name, ...pt(), ok: r() > .18, rep: 5 + Math.floor(r() * 115), by: 1 + Math.floor(r() * 4) });
+    places.push({ id: 'gw' + i, type: 'water', name, ...at, ok: r() > .18, rep: 5 + Math.floor(r() * 115), by: 1 + Math.floor(r() * 4) });
   }
   const shade = [];
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < count(9); i++) {
+    const at = pt(); if (!at) break;
     const spray = r() < .3;
     const name = uname(() => spray ? `${pick(TREES)} Playground spray ground` : `${pick(TREES)} ${pick(['Park','Square','Commons','Grove'])}`);
-    const p = { id: 'gs' + i, type: 'shade', name, ...pt(), o: spray ? 11 : 6, c: spray ? 19 : 22, amen: spray ? ['spray','bench'] : ['trees','bench'] };
+    const p = { id: 'gs' + i, type: 'shade', name, ...at, o: spray ? 11 : 6, c: spray ? 19 : 22, amen: spray ? ['spray','bench'] : ['trees','bench'] };
     places.push(p); shade.push(p);
   }
   // Hot spots: pavement-heavy areas. Cool spots: random green areas + every park.
-  const hot = Array.from({ length: 6 }, () => ({ ...pt(0), r: .007 + r() * .006, a: 3 + r() * 3.5 }));
-  const cool = [...Array.from({ length: 4 }, () => ({ ...pt(0), r: .005 + r() * .008, a: -(3 + r() * 4) })),
+  const spots = (n, f) => Array.from({ length: count(n) }, () => pt(0)).filter(Boolean).map(f);
+  const hot = [...HOT, ...spots(6, q => ({ ...q, r: .007 + r() * .006, a: 3 + r() * 3.5 }))];
+  const cool = [...COOL, ...spots(4, q => ({ ...q, r: .005 + r() * .008, a: -(3 + r() * 4) })),
                 ...shade.map(p => ({ lat: p.lat, lng: p.lng, r: .0035, a: -3 }))];
-  return { center: { ...center }, bbox, hot, cool, places, custom: true };
+  // Keep the original places that fall inside the new area
+  const kept = PLACES.filter(p => inBBox(p, bbox));
+  return { center: { ...center }, bbox, hot, cool, places: [...kept, ...places], custom: true };
 }
 
 /* ---------- Heat model ---------- */
