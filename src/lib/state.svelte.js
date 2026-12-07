@@ -1,4 +1,4 @@
-import { PLACES, NOW_I, HOURS, DEFAULT_YOU, planRoute } from './data.js';
+import { NOW_I, HOURS, DEFAULT_YOU, DEFAULT_AREA, planRoute, makeArea } from './data.js';
 import { STR } from './i18n.js';
 
 const store = {
@@ -14,7 +14,8 @@ export const app = $state({
   openOnly: false,
   you: { ...DEFAULT_YOU },
   youMoved: store.get('cb-moved', false),
-  places: PLACES.map(p => ({ ...p })),
+  area: DEFAULT_AREA,
+  places: DEFAULT_AREA.places.map(p => ({ ...p })),
   routeOn: false,
   routeTarget: null,             // null = nearest open; or a chosen cooling center id
   flyToken: 0,                   // bump to ask the map to fit the route
@@ -44,7 +45,7 @@ export function fmtH(h) {
 export const hour = () => HOURS[app.hi];
 export const isNow = () => app.hi === NOW_I;
 
-const route = $derived(app.routeOn ? planRoute(app.places, app.you, app.hi, app.routeTarget) : null);
+const route = $derived(app.routeOn ? planRoute(app.places, app.you, app.hi, app.routeTarget, app.area) : null);
 export const getRoute = () => route;
 
 /* ---------- actions ---------- */
@@ -54,6 +55,14 @@ export function findNearest() {
   app.routeOn = true; app.routeTarget = null; app.rated = false; app.notice = null; app.tab = 'now'; app.flyToken++;
 }
 export function chooseTarget(id) { app.routeTarget = id; app.flyToken++; }
+// Rebuild the 5 × 5 mile area around a point (made-up places), or go back to North Philadelphia
+export function recenter(center) {
+  const a = makeArea(center);
+  app.area = a;
+  app.places = a.places.map(p => ({ ...p }));
+  app.routeOn = false; app.routeTarget = null; app.notice = null; app.areaToken = (app.areaToken || 0) + 1;
+}
+export function resetArea() { app.you = { ...DEFAULT_YOU }; recenter(null); }
 export function clearRoute() { app.routeOn = false; app.routeTarget = null; }
 export function focusPlace(id) { app.focus = { id, n: (app.focus?.n || 0) + 1 }; }
 export function moveYou(ll, byDrag = true) {

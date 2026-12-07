@@ -3,7 +3,7 @@
   import { FEELS, TEMP, feelsAt, level, LVLCOL, heatColor } from '../lib/data.js';
   const v = $derived(FEELS[app.hi]);
   const lv = $derived(level(v));
-  const here = $derived(feelsAt(app.hi, app.you.lat, app.you.lng));
+  const here = $derived(feelsAt(app.hi, app.you.lat, app.you.lng, app.area));
   const lh = $derived(level(here));
   const diff = $derived(here - v);
   let showWhy = $state(false);

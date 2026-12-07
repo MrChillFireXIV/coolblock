@@ -4,8 +4,11 @@
 export const HOURS = Array.from({ length: 18 }, (_, i) => i + 6); // 6 AM .. 11 PM
 export const TEMP  = [79,80,82,85,88,91,93,95,97,98,98,97,95,92,89,87,85,84];
 export const FEELS = [82,84,87,91,96,101,104,107,110,111,111,109,105,100,95,92,89,87];
-// 5 × 5 miles (≈ 8 km a side) centered on North Philadelphia
-export const BBOX  = { s: 39.9553, n: 40.0277, w: -75.2022, e: -75.1078 };
+// 5 × 5 miles (≈ 8 km a side). Default area is centered on North Philadelphia.
+export const DEFAULT_CENTER = { lat: 39.9915, lng: -75.155 };
+const HALF = { lat: 0.0362, lng: 0.0472 };
+export const bboxFor = c => ({ s: c.lat - HALF.lat, n: c.lat + HALF.lat, w: c.lng - HALF.lng, e: c.lng + HALF.lng });
+export const BBOX = bboxFor(DEFAULT_CENTER);
 export const ROWS = 32, COLS = 32;   // ≈ 250 m cells
 export const DEFAULT_YOU = { lat: 39.9990, lng: -75.1405 };
 
@@ -66,17 +69,72 @@ export const PLACES = [
   {id:'s9',type:'shade',name:'Laurel Hill woods',lat:40.0040,lng:-75.1880,amen:['trees'],o:6,c:21},
 ];
 
+/* ---------- Areas ---------- */
+export const DEFAULT_AREA = { center: DEFAULT_CENTER, bbox: BBOX, hot: HOT, cool: COOL, places: PLACES, custom: false };
+
+// Seeded random numbers, so the same spot always gets the same made-up area
+function rng(seed) {
+  return () => {
+    seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const TREES = ['Maple','Oak','Cedar','Willow','Linden','Birch','Chestnut','Elm','Hawthorn','Juniper','Magnolia','Poplar',
+               'Sycamore','Walnut','Aspen','Hickory','Laurel','Alder','Cypress','Holly','Rowan','Sumac','Larch','Ivy'];
+const ROADS = ['St', 'Ave', 'Rd', 'Ln'];
+const NUMS = ['2nd','3rd','4th','5th','6th','7th','8th','9th','10th','11th','12th','14th','16th','18th'];
+const COOL_KINDS = ['Library','Senior Center','Rec Center','Community Center','Cooling Station','Neighborhood Hub'];
+const COOL_AMEN = [['ac','seat','rest','wc'],['ac','seat','meal','wc','sen'],['ac','spray','rest','pets'],['ac','seat','water','wc'],['ac','seat','water','rest']];
+const HOURS_T = [[10,18],[8,20],[11,21],[9,19],[12,20],[10,22],[11,19]];
+
+// Builds a made-up 5 × 5 mile area (heat spots + places with fake names) around any point
+export function makeArea(center) {
+  if (!center) return DEFAULT_AREA;
+  const r = rng(Math.round(center.lat * 1e4) * 31 + Math.round(center.lng * 1e4));
+  const bbox = bboxFor(center);
+  const pick = a => a[Math.floor(r() * a.length)];
+  const used = new Set();
+  const uname = f => { let n, k = 0; do { n = f(); k++; } while (used.has(n) && k < 30); used.add(n); return n; };
+  const pt = (m = .06) => ({ lat: bbox.s + (bbox.n - bbox.s) * (m + r() * (1 - 2 * m)), lng: bbox.w + (bbox.e - bbox.w) * (m + r() * (1 - 2 * m)) });
+
+  const places = [];
+  for (let i = 0; i < 12; i++) {
+    const [o, c] = i === 0 ? [0, 24] : pick(HOURS_T);
+    const name = uname(() => i === 0 ? `${pick(TREES)} ${pick(ROADS)} Overnight Respite Center`
+      : r() < .5 ? `${pick(TREES)} ${pick(ROADS)} ${pick(COOL_KINDS)}` : `${pick(TREES)}view ${pick(COOL_KINDS)}`);
+    places.push({ id: 'gc' + i, type: 'cool', name, ...pt(), o, c, amen: pick(COOL_AMEN) });
+  }
+  for (let i = 0; i < 16; i++) {
+    const name = uname(() => `${r() < .7 ? 'Fountain' : 'Bottle filler'} · ${pick(TREES)} & ${pick(NUMS)}`);
+    places.push({ id: 'gw' + i, type: 'water', name, ...pt(), ok: r() > .18, rep: 5 + Math.floor(r() * 115), by: 1 + Math.floor(r() * 4) });
+  }
+  const shade = [];
+  for (let i = 0; i < 9; i++) {
+    const spray = r() < .3;
+    const name = uname(() => spray ? `${pick(TREES)} Playground spray ground` : `${pick(TREES)} ${pick(['Park','Square','Commons','Grove'])}`);
+    const p = { id: 'gs' + i, type: 'shade', name, ...pt(), o: spray ? 11 : 6, c: spray ? 19 : 22, amen: spray ? ['spray','bench'] : ['trees','bench'] };
+    places.push(p); shade.push(p);
+  }
+  // Hot spots: pavement-heavy areas. Cool spots: random green areas + every park.
+  const hot = Array.from({ length: 6 }, () => ({ ...pt(0), r: .007 + r() * .006, a: 3 + r() * 3.5 }));
+  const cool = [...Array.from({ length: 4 }, () => ({ ...pt(0), r: .005 + r() * .008, a: -(3 + r() * 4) })),
+                ...shade.map(p => ({ lat: p.lat, lng: p.lng, r: .0035, a: -3 }))];
+  return { center: { ...center }, bbox, hot, cool, places, custom: true };
+}
+
 /* ---------- Heat model ---------- */
-export function adjAt(lat, lng) {
+export function adjAt(lat, lng, area = DEFAULT_AREA) {
   let v = 0;
-  for (const s of HOT.concat(COOL)) {
+  for (const s of area.hot.concat(area.cool)) {
     const d2 = (lat - s.lat) ** 2 + ((lng - s.lng) * .77) ** 2;
     v += s.a * Math.exp(-d2 / (s.r * s.r));
   }
   return v + Math.sin(lat * 5200) * Math.cos(lng * 4100) * 1.1;
 }
-export function feelsAt(i, lat, lng) {
-  const a = adjAt(lat, lng);
+export function feelsAt(i, lat, lng, area = DEFAULT_AREA) {
+  const a = adjAt(lat, lng, area);
   const night = HOURS[i] >= 19 || HOURS[i] <= 8; // heat islands stay hot after dark
   return Math.round(FEELS[i] + (a > 0 && night ? a * 1.3 : a));
 }
@@ -111,10 +169,10 @@ export function isOpen(p, hour) {
   if (p.type === 'water') return p.ok;
   return hour >= p.o && hour < p.c;
 }
-export const inBBox = ({ lat, lng }) => lat >= BBOX.s && lat <= BBOX.n && lng >= BBOX.w && lng <= BBOX.e;
+export const inBBox = ({ lat, lng }, b = BBOX) => lat >= b.s && lat <= b.n && lng >= b.w && lng <= b.e;
 
 /* ---------- Route recommendation ---------- */
-export function planRoute(places, you, hi, targetId) {
+export function planRoute(places, you, hi, targetId, area = DEFAULT_AREA) {
   const hour = HOURS[hi];
   const open = places.filter(p => p.type === 'cool' && isOpen(p, hour))
     .map(p => ({ p, d: dist(you, p) })).sort((a, b) => a.d - b.d);
@@ -130,7 +188,7 @@ export function planRoute(places, you, hi, targetId) {
   const pts = [you, ...(water ? [water.w] : []), dest];
   let sum = 0, n = 0;
   for (let k = 0; k < pts.length - 1; k++) for (let t = 0; t <= 1.0001; t += .1) {
-    sum += adjAt(pts[k].lat + (pts[k + 1].lat - pts[k].lat) * t, pts[k].lng + (pts[k + 1].lng - pts[k].lng) * t); n++;
+    sum += adjAt(pts[k].lat + (pts[k + 1].lat - pts[k].lat) * t, pts[k].lng + (pts[k + 1].lng - pts[k].lng) * t, area); n++;
   }
   const ra = sum / n;
   return {

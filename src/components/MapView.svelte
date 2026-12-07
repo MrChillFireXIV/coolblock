@@ -4,7 +4,7 @@
   import Icon from './Icon.svelte';
   import { ICON } from '../lib/icons.js';
   import { app, t, L as Lang, fmtH, hour, getRoute, moveYou, toggleReport } from '../lib/state.svelte.js';
-  import { BBOX, ROWS, COLS, feelsAt, heatColor, isOpen, is24, dist, mins, inBBox, mapsUrl } from '../lib/data.js';
+  import { ROWS, COLS, feelsAt, heatColor, isOpen, is24, dist, mins, inBBox, mapsUrl } from '../lib/data.js';
 
   let el;
   let ready = $state(false);
@@ -40,29 +40,37 @@
       <a class="btn-secondary pop-go" href="${mapsUrl(app.you, p)}" target="_blank" rel="noopener">${t('directions')} ↗</a>${rep}</div>`;
   }
 
+  // Heat grid + place markers for the current 5 × 5 mile area
+  function build() {
+    const B = untrack(() => app.area.bbox), places = untrack(() => app.places);
+    heatLayer.clearLayers(); cells = [];
+    for (const g of Object.values(groups)) g.clearLayers();
+    markers = {};
+    const renderer = L.canvas({ padding: .5 });
+    const dLat = (B.n - B.s) / ROWS, dLng = (B.e - B.w) / COLS;
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+      const s = B.s + r * dLat, w = B.w + c * dLng;
+      const rect = L.rectangle([[s, w], [s + dLat, w + dLng]], { renderer, stroke: false, fillOpacity: .42, interactive: false });
+      rect._c = { lat: s + dLat / 2, lng: w + dLng / 2 }; cells.push(rect); heatLayer.addLayer(rect);
+    }
+    for (const p of places) {
+      const m = L.marker([p.lat, p.lng], { icon: pinIcon(p, untrack(hour), null), title: p.name, keyboard: true, riseOnHover: true });
+      m.bindPopup(() => popupHTML(app.places.find(x => x.id === p.id)), { maxWidth: 280 });
+      markers[p.id] = m; groups[p.type].addLayer(m);
+    }
+  }
+
   onMount(() => {
     map = L.map(el, { zoomControl: false, preferCanvas: true, minZoom: 12, maxZoom: 18, zoomSnap: .5 });
     if (window.innerWidth <= 860) map.setView([app.you.lat, app.you.lng], 14.5);   // phones: start close to "you"
-    else map.fitBounds([[BBOX.s, BBOX.w], [BBOX.n, BBOX.e]], { paddingBottomRight: [0, 140] });
+    else { const b = app.area.bbox; map.fitBounds([[b.s, b.w], [b.n, b.e]], { paddingBottomRight: [0, 140] }); }
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors', maxZoom: 19
     }).addTo(map);
 
     heatLayer = L.layerGroup().addTo(map);
-    const renderer = L.canvas({ padding: .5 });
-    const dLat = (BBOX.n - BBOX.s) / ROWS, dLng = (BBOX.e - BBOX.w) / COLS;
-    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
-      const s = BBOX.s + r * dLat, w = BBOX.w + c * dLng;
-      const rect = L.rectangle([[s, w], [s + dLat, w + dLng]], { renderer, stroke: false, fillOpacity: .42, interactive: false });
-      rect._c = { lat: s + dLat / 2, lng: w + dLng / 2 }; cells.push(rect); heatLayer.addLayer(rect);
-    }
-
     groups = { cool: L.layerGroup().addTo(map), water: L.layerGroup().addTo(map), shade: L.layerGroup().addTo(map) };
-    for (const p of app.places) {
-      const m = L.marker([p.lat, p.lng], { icon: pinIcon(p, hour(), null), title: p.name, keyboard: true, riseOnHover: true });
-      m.bindPopup(() => popupHTML(app.places.find(x => x.id === p.id)), { maxWidth: 280 });
-      markers[p.id] = m; groups[p.type].addLayer(m);
-    }
+    build();
     map.on('popupopen', e => {
       const b = e.popup.getElement().querySelector('[data-report]');
       if (b) b.addEventListener('click', () => { toggleReport(b.dataset.report); map.closePopup(); });
@@ -84,16 +92,25 @@
     return () => { ro.disconnect(); map.remove(); };
   });
 
+  // Recenter: rebuild everything for the new area and fly there
+  $effect(() => {
+    const tok = app.areaToken; if (!ready || !tok) return;
+    untrack(() => {
+      map.closePopup(); build();
+      const b = app.area.bbox;
+      map.flyToBounds([[b.s, b.w], [b.n, b.e]], { paddingBottomRight: [0, document.querySelector('.timebar').offsetHeight + 20], duration: .8 });
+    });
+  });
   // Heat overlay follows the selected hour (immediate feedback)
   $effect(() => {
-    const i = app.hi; if (!ready) return;
-    for (const r of cells) r.setStyle({ fillColor: heatColor(feelsAt(i, r._c.lat, r._c.lng)) });
+    const i = app.hi, area = app.area; void app.areaToken; if (!ready) return;
+    for (const r of cells) r.setStyle({ fillColor: heatColor(feelsAt(i, r._c.lat, r._c.lng, area)) });
   });
   // Pins: open/closed at the selected hour, working/broken, highlighted destination
   $effect(() => {
     const h = hour(), best = route?.dest.id ?? null, only = app.openOnly; if (!ready) return;
     for (const p of app.places) {
-      void p.ok; const m = markers[p.id];
+      void p.ok; void app.areaToken; const m = markers[p.id]; if (!m) continue;
       m.setIcon(pinIcon(p, h, best));
       const show = !only || isOpen(p, h) || p.id === best;
       if (show && !groups[p.type].hasLayer(m)) groups[p.type].addLayer(m);
@@ -151,8 +168,8 @@
     navigator.geolocation.getCurrentPosition(pos => {
       app.locating = false;
       const ll = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-      if (!inBBox(ll)) { app.notice = t('locOut'); app.tab = 'now'; map.flyTo([app.you.lat, app.you.lng], 15); return; }
       moveYou(ll, false); map.flyTo([ll.lat, ll.lng], 15);
+      if (!inBBox(ll, app.area.bbox)) { app.notice = t('locOut'); app.tab = 'now'; }
     }, () => { app.locating = false; app.notice = t('locFail'); app.tab = 'now'; }, { timeout: 8000 });
   }
 </script>
