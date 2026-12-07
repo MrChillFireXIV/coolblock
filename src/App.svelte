@@ -33,7 +33,6 @@
 <div class="alert" role="status">
   <span class="alert-ic"><Icon name="warn" /></span>
   <div><strong>{t('alertTitle')}</strong> · {t('alertBody')}</div>
-  <span class="tag">{t('demoTag')}</span>
 </div>
 
 <main>
