@@ -23,14 +23,6 @@
   </div>
   <p class="exposure exposure-{r.exposure}">{L().exposure[r.exposure]}</p>
 
-  <!-- Steps are written out so nobody has to hold them in working memory (stressful situation) -->
-  <ol class="steps">
-    {#if r.water}
-      <li><span class="n n-water">1</span><span>{@html L().stepWater(r.water.w.name, mins(r.water.dw))}</span></li>
-    {/if}
-    <li><span class="n n-cool">{r.water ? 2 : 1}</span><span>{@html L().stepGo(r.dest.name, r.total)}</span></li>
-    <li><span class="n n-ink">{r.water ? 3 : 2}</span><span>{t('stepIn')}</span></li>
-  </ol>
 
   <a class="btn-secondary" href={mapsUrl(app.you, r.dest, r.water?.w)} target="_blank" rel="noopener">
     {t('directions')} <Icon name="arrow" size={16} />
