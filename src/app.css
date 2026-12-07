@@ -91,6 +91,8 @@ main{flex:1 1 auto;display:grid;grid-template-columns:400px 1fr;min-height:0}
 .explain{font-size:.85rem;background:#f6f1ea;border-radius:8px;padding:8px 10px;margin-top:10px}
 .advice{margin-top:10px}
 .here{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:.9rem}
+.here-you{margin-top:6px;padding-top:0;border-top:none}
+.here b{text-align:right}
 .swatch{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.15)}
 .count{font-weight:700;margin-bottom:10px}
 

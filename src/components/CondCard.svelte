@@ -27,6 +27,12 @@
   {#if showWhy}<p class="explain">{t('feelsExplain')} {t('airTemp')}: {TEMP[app.hi]}°F.</p>{/if}
   <p class="advice">{L().adv[lv]}</p>
   <div class="here">
+    <span>{t('cityAvg')}</span>
+    <b style="color:{lv === 'xdanger' ? '#7a1e1e' : LVLCOL[lv][1]}">
+      <span class="swatch" style="background:{heatColor(v)}"></span>{v}°F · {L().lvl[lv]}
+    </b>
+  </div>
+  <div class="here here-you">
     <span>{t('atYou')}</span>
     <b style="color:{lh === 'xdanger' ? '#7a1e1e' : LVLCOL[lh][1]}">
       <span class="swatch" style="background:{heatColor(here)}"></span>{here}°F · {L().lvl[lh]}{#if diff}&nbsp;({diff > 0 ? '+' : ''}{diff}°){/if}
