@@ -177,6 +177,17 @@ export function heatColor(v) {
   return `rgb(${STOPS[STOPS.length - 1][1]})`;
 }
 
+// Average "feels like" across every block inside the area's circle
+export function areaAverage(i, area = DEFAULT_AREA, n = 24) {
+  const B = area.bbox; let sum = 0, k = 0;
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+    const p = { lat: B.s + (r + .5) * (B.n - B.s) / n, lng: B.w + (c + .5) * (B.e - B.w) / n };
+    if (dist(p, area.center) > RADIUS) continue;
+    sum += feelsAt(i, p.lat, p.lng, area); k++;
+  }
+  return Math.round(sum / k);
+}
+
 /* ---------- Geometry & hours ---------- */
 export function dist(a, b) {
   const R = 6371000, rad = x => x * Math.PI / 180;

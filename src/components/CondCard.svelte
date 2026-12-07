@@ -1,11 +1,13 @@
 <script>
   import { app, t, L, fmtH, hour, isNow } from '../lib/state.svelte.js';
-  import { FEELS, TEMP, feelsAt, level, LVLCOL, heatColor } from '../lib/data.js';
+  import { FEELS, TEMP, feelsAt, areaAverage, level, LVLCOL, heatColor } from '../lib/data.js';
   const v = $derived(FEELS[app.hi]);
   const lv = $derived(level(v));
   const here = $derived(feelsAt(app.hi, app.you.lat, app.you.lng, app.area));
   const lh = $derived(level(here));
-  const diff = $derived(here - v);
+  const avg = $derived(areaAverage(app.hi, app.area));
+  const la = $derived(level(avg));
+  const diff = $derived(here - avg);
   let showWhy = $state(false);
 </script>
 
@@ -19,7 +21,7 @@
     <div>
       <span class="badge" style="background:{LVLCOL[lv][0]};color:{LVLCOL[lv][1]}">{L().lvl[lv]}</span>
       <div class="muted small" style="margin-top:4px">
-        {t('feelsLike')} · {t('cityAvg')}
+        {t('feelsLike')} · {t('officialForecast')}
         <button class="info" aria-expanded={showWhy} onclick={() => (showWhy = !showWhy)} aria-label={t('feelsExplain')}>?</button>
       </div>
     </div>
@@ -28,8 +30,8 @@
   <p class="advice">{L().adv[lv]}</p>
   <div class="here">
     <span>{t('cityAvg')}</span>
-    <b style="color:{lv === 'xdanger' ? '#7a1e1e' : LVLCOL[lv][1]}">
-      <span class="swatch" style="background:{heatColor(v)}"></span>{v}°F · {L().lvl[lv]}
+    <b style="color:{la === 'xdanger' ? '#7a1e1e' : LVLCOL[la][1]}">
+      <span class="swatch" style="background:{heatColor(avg)}"></span>{avg}°F · {L().lvl[la]}
     </b>
   </div>
   <div class="here here-you">
